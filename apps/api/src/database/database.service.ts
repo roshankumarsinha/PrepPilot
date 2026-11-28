@@ -1,3 +1,11 @@
+/**
+ * The single connection to Postgres, shared by the whole app.
+ *
+ * Why: opening a connection is slow, so we keep a POOL of up to 10 and reuse them.
+ * `db` is the Drizzle client used for every query; `ping()` is the health check.
+ *
+ * Example: index.repository.ts does `this.database.db.select().from(repos)`.
+ */
 import { Inject, Injectable, Logger, OnApplicationShutdown } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';

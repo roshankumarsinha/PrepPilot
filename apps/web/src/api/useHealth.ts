@@ -1,3 +1,8 @@
+/**
+ * A React hook: "give me the latest health report, and refresh it every 10 seconds".
+ *
+ * Example: const { data, error, isPending, refetch } = useHealth();
+ */
 import { useQuery } from '@tanstack/react-query';
 import { fetchHealth } from './health';
 

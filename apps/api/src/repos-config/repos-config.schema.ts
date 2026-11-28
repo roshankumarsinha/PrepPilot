@@ -1,3 +1,14 @@
+/**
+ * The RULES for what repos.yaml may contain.
+ *
+ * Why: a typo in repos.yaml (missing url, duplicate name, unsafe name like ../x)
+ * should give a clear error, not a strange sync failure.
+ *
+ * Example entry this accepts:
+ *   - name: NodeJs
+ *     url: https://github.com/roshankumarsinha/NodeJs.git
+ *     include: [impQuestionOnNodejs.txt]
+ */
 import { z } from 'zod';
 
 /** Glob patterns, matched against paths relative to the repo root (case-insensitive). */

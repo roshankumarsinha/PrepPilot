@@ -1,3 +1,6 @@
+/**
+ * TEST: checks solution titles, C++/JS pairing and splitting of long files.
+ */
 import { CODE_MAX_CHARS, humanizeFileName } from '../code.parser';
 import { problemKey, processDocument } from '../parse-document';
 

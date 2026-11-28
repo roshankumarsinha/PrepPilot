@@ -1,3 +1,12 @@
+/**
+ * The shapes of the sync API answers (GET /sync/runs, GET /repos, POST /sync).
+ *
+ * Example SyncRun (one row of the logbook):
+ *   { repo: "Some-Important-Concepts", trigger: "cli", status: "success",
+ *     fromSha: "f3d80fb...", toSha: "09e9825...", filesChanged: 1, chunksEmbedded: 1, ... }
+ *
+ * The web app will use these in Phase 2 (Repos & Sync page).
+ */
 import { z } from 'zod';
 
 export const SyncTriggerSchema = z.enum(['manual', 'schedule', 'cli']);

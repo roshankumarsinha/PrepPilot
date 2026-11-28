@@ -1,3 +1,6 @@
+/**
+ * TEST: checks the sync log and repo summary shapes.
+ */
 import { describe, expect, it } from 'vitest';
 import { RepoSummarySchema, SyncRunSchema } from './sync.js';
 

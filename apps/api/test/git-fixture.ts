@@ -1,3 +1,12 @@
+/**
+ * TEST HELPER: a throwaway git repo that pretends to be one of your notes repos.
+ *
+ * Why: the sync tests need real commits (edit, rename, delete) without touching
+ * GitHub. Everything lives in a temp folder that is deleted afterwards.
+ *
+ * Example:
+ *   fixture.write('README.md', '# Notes ...').commit('initial notes')
+ */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

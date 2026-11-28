@@ -1,3 +1,6 @@
+/**
+ * TEST: checks that a lost database connection does not crash the app.
+ */
 import { Logger } from '@nestjs/common';
 import { testEnv } from '../testing/test-env';
 import { DatabaseService } from './database.service';

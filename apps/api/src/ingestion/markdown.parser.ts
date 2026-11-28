@@ -1,3 +1,20 @@
+/**
+ * Cuts a markdown note into SECTIONS at its headings.
+ *
+ * Why: one heading = one topic = a good search result. We also remember the path
+ * of headings above it, so a result says WHERE in the note it is.
+ *
+ * Example input:
+ *   # Some Important Concepts
+ *   ## Bloom Filter
+ *   ### Key Properties
+ *   - No false negatives ...
+ * Example section: headingPath = [Some Important Concepts, Bloom Filter, Key Properties]
+ *
+ * Handles your real notes:
+ * - HTML headings too (<h1>...</h1>): about 30 of your READMEs are written in HTML
+ * - a heading-like line inside ``` code or <pre> is NOT a heading
+ */
 import { htmlToMarkdown, htmlToPlainText } from './html-to-markdown';
 import type { ParsedDocument, Section, SourceLine } from './types';
 

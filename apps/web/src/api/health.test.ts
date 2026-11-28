@@ -1,3 +1,6 @@
+/**
+ * TEST: checks how the page reads /health answers (200, 503, unreachable, bad body).
+ */
 import { describe, expect, it, vi } from 'vitest';
 import { degradedResponse, healthyResponse, jsonResponse } from '../test/fixtures';
 import { fetchHealth, HEALTH_URL, HealthRequestError } from './health';

@@ -1,3 +1,14 @@
+/**
+ * Decides, for one file, which chunks to KEEP, ADD and REMOVE.
+ *
+ * Why: this is what saves the work. Embedding is the slow part; this makes sure we
+ * only embed chunks whose text really changed.
+ *
+ * Example (you edited one section of a 29-chunk note):
+ *   stored fingerprints:  A B C D ...
+ *   new fingerprints:     A B X D ...
+ *   -> keep A, B, D ... (28 chunks), add X (1 chunk to embed), remove C (1 chunk)
+ */
 import type { ChunkDraft } from '../ingestion/types';
 
 export interface StoredChunk {

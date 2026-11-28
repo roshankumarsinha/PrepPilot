@@ -1,3 +1,6 @@
+/**
+ * TEST: checks that .env values are validated and defaults are applied.
+ */
 import { parseEnv } from './env';
 
 const DATABASE_URL = 'postgres://user:pass@localhost:5432/db';

@@ -1,3 +1,14 @@
+/**
+ * Cuts a .txt note into sections at "underlined" headings.
+ *
+ * Why: impQuestionOnNodejs.txt has no # headings; it underlines them instead.
+ *
+ * Example input:
+ *   1. What is Node.js?
+ *   -------------------
+ *   Node.js is a JavaScript runtime ...
+ * Example section: headingPath = [IMPORTANT NODE.JS INTERVIEW QUESTIONS, 1. What is Node.js?]
+ */
 import { blankLineBlockStarts, toSourceLines } from './markdown.parser';
 import type { ParsedDocument, Section, SourceLine } from './types';
 

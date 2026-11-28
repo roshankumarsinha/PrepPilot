@@ -1,3 +1,12 @@
+/**
+ * Finds the repo's root folder (the one with pnpm-workspace.yaml).
+ *
+ * Why: commands run from different folders. `pnpm dev` runs inside apps/api, but
+ * repos.yaml and data/repos live at the root. Paths are resolved from the root so
+ * they always point to the same place.
+ *
+ * Example: started in /Users/you/PrepPilot/apps/api -> returns /Users/you/PrepPilot
+ */
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 

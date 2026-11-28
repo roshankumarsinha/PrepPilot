@@ -1,3 +1,16 @@
+/**
+ * Converts the HTML parts of a note into clean markdown.
+ *
+ * Why: many of your READMEs are written in HTML (<h2>, <ul>, <b>). Clean markdown is
+ * easier to read in results and better for embeddings.
+ *
+ * Example:
+ *   <h2>ChatGpt Notes : <a href="https://chatgpt.com/share/...">ChatGPT Notes</a></h2>
+ *   ->  ## ChatGpt Notes : [ChatGPT Notes](https://chatgpt.com/share/...)
+ *
+ * Code inside <pre><code> is kept exactly as written (it often contains <div>
+ * examples that must not be treated as real HTML).
+ */
 import TurndownService from 'turndown';
 
 const turndown = new TurndownService({

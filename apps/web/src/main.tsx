@@ -1,3 +1,9 @@
+/**
+ * ENTRY POINT of the web app: puts <App /> on the page.
+ *
+ * Why QueryClientProvider: TanStack Query fetches API data, caches it and refreshes
+ * it (e.g. /health every 10 seconds). Every component below can use it.
+ */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

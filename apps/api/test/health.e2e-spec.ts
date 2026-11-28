@@ -1,3 +1,7 @@
+/**
+ * END-TO-END TEST of GET /health with the real app and real Postgres.
+ * Ollama is replaced by a fake, because it is not available in CI.
+ */
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { HealthResponseSchema } from '@preppilot/shared';

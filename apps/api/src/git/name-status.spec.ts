@@ -1,3 +1,6 @@
+/**
+ * TEST: checks that git's change list is read correctly, including renames.
+ */
 import { parseNameStatus } from './name-status';
 
 describe('parseNameStatus', () => {

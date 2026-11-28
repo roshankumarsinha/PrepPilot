@@ -1,3 +1,13 @@
+/**
+ * Checks the two things PrepPilot depends on: Postgres and Ollama.
+ *
+ * Why: when something is wrong, you want to know WHICH part and WHY, in plain words.
+ *
+ * Example result when the model is missing:
+ *   ollama: { status: "down", error: "Model ... is not pulled (run: ollama pull nomic-embed-text)" }
+ *
+ * Each check gets at most 2 seconds, so /health never hangs.
+ */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { DependencyHealth, HealthResponse } from '@preppilot/shared';
 import { DatabaseService } from '../database/database.service';

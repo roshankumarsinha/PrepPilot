@@ -1,3 +1,17 @@
+/**
+ * Runs git commands for the copies of your notes in data/repos.
+ *
+ * Why: git already knows what changed between two commits, so we ask it instead of
+ * comparing every file ourselves.
+ *
+ * Example (what a sync runs for one repo):
+ *   first time:  git clone --branch master https://github.com/.../DSA.git data/repos/DSA
+ *   later:       git fetch origin master  +  git checkout --force -B master origin/master
+ *   changes:     git diff --name-status -z -M f3d80fb 09e9825   ->  "M README.md"
+ *
+ * data/repos is PrepPilot's own read-only copy: never edit notes there, they get
+ * reset to GitHub's version on the next sync.
+ */
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';

@@ -1,3 +1,10 @@
+/**
+ * Settings for Vite (the web dev server and build) and for the web tests.
+ *
+ * The important part is the PROXY: the browser calls /api/health, and Vite forwards
+ * it to http://localhost:3000/health. Because the browser only ever talks to
+ * localhost:5173, no CORS setup is needed.
+ */
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';

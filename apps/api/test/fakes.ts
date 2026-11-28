@@ -1,3 +1,11 @@
+/**
+ * TEST HELPER: a fake embedding model.
+ *
+ * Why: tests must run anywhere (including GitHub Actions) without Ollama. The fake
+ * returns numbers made from the text, so the same text always gets the same vector.
+ * It also records every text it was asked to embed, so tests can check
+ * "exactly 1 chunk was embedded".
+ */
 import { createHash } from 'node:crypto';
 import type { EmbeddingProvider } from '../src/embeddings/embedding.provider';
 

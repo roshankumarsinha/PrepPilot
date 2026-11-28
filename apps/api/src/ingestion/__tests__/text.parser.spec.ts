@@ -1,3 +1,6 @@
+/**
+ * TEST: checks the underlined-heading format of impQuestionOnNodejs.txt.
+ */
 import { chunkDocument } from '../chunker';
 import { parseText } from '../text.parser';
 

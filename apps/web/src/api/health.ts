@@ -1,3 +1,14 @@
+/**
+ * Calls the API's /health and checks the answer.
+ *
+ * Why check it: if the API returns something unexpected (e.g. an HTML error page),
+ * the page shows a clear message instead of crashing.
+ *
+ * Example:
+ *   200 {"status":"ok",...}       -> returned as-is
+ *   503 {"status":"degraded",...} -> also returned (it is a valid report, not a crash)
+ *   API not running               -> HealthRequestError "Could not reach the API..."
+ */
 import { HealthResponseSchema, type HealthResponse } from '@preppilot/shared';
 
 export const HEALTH_URL = '/api/health';

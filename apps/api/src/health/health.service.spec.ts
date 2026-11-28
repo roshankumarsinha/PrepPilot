@@ -1,3 +1,6 @@
+/**
+ * TEST: checks the database and Ollama probes, their error messages and the timeout.
+ */
 import { Test } from '@nestjs/testing';
 import { HealthResponseSchema } from '@preppilot/shared';
 import { DatabaseService } from '../database/database.service';
