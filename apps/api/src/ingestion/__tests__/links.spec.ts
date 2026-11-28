@@ -1,3 +1,6 @@
+/**
+ * TEST: checks link finding and classification (chatgpt / youtube / article).
+ */
 import { classifyLink, extractLinks, stripUrls } from '../links';
 
 describe('extractLinks', () => {

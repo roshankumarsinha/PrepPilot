@@ -1,3 +1,6 @@
+/**
+ * TEST: checks that /health answers 200 when healthy and 503 when not.
+ */
 import { HttpStatus } from '@nestjs/common';
 import type { HealthResponse } from '@preppilot/shared';
 import type { Response } from 'express';

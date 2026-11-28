@@ -1,3 +1,9 @@
+/**
+ * The module used by `pnpm sync` (see sync.main.ts).
+ *
+ * Why a separate module: the CLI must NOT start the HTTP server or the 15-minute
+ * timer. It only needs config + database + embeddings + sync, runs once, and exits.
+ */
 import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';

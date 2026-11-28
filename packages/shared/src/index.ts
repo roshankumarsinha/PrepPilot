@@ -1,2 +1,8 @@
+/**
+ * The shared package: data shapes used by BOTH the API and the web app.
+ *
+ * Why: if the API changes what /health returns, the web app fails to type-check
+ * instead of breaking quietly in the browser.
+ */
 export * from './health.js';
 export * from './sync.js';

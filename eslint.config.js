@@ -1,4 +1,12 @@
 // @ts-check
+/**
+ * Lint rules for the whole repo (`pnpm lint`).
+ *
+ * Why: catches bugs before they run, e.g. a forgotten `await`, an unused
+ * variable, or a value that might be undefined. "Type-aware" means ESLint also uses
+ * TypeScript's types to find them. Prettier handles formatting; this file is about
+ * correctness.
+ */
 import eslint from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';

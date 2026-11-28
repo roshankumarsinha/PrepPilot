@@ -1,3 +1,6 @@
+/**
+ * TEST HELPER: ready-made /health answers (healthy, degraded) for web tests.
+ */
 import type { HealthResponse } from '@preppilot/shared';
 
 export const healthyResponse: HealthResponse = {

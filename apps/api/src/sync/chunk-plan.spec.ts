@@ -1,3 +1,6 @@
+/**
+ * TEST: checks the keep / add / remove decision for chunks.
+ */
 import type { ChunkDraft } from '../ingestion/types';
 import { planChunkChanges, type StoredChunk } from './chunk-plan';
 

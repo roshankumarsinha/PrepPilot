@@ -1,3 +1,9 @@
+# Continuous integration: runs on every push to master and every pull request.
+#
+# Why: proves the code works on a clean machine, not just on your laptop. A PR
+# shows a green check only if formatting, lint, types, build and every test pass.
+# The "services" block starts a Postgres + pgvector container for the e2e tests.
+
 name: CI
 
 on:

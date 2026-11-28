@@ -1,3 +1,7 @@
+/**
+ * The page layout: header + main content. For now the only content is the health
+ * card; Phase 2 adds pages (Dashboard, Repos & Sync, Search) with a router.
+ */
 import { HealthCard } from './components/HealthCard';
 
 export function App() {

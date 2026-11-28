@@ -1,3 +1,6 @@
+/**
+ * TEST: checks document titles and which file types are indexed.
+ */
 import { documentTitle, isSupportedFile, processDocument } from '../parse-document';
 
 describe('documentTitle', () => {

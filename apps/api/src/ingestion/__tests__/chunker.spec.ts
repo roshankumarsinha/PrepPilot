@@ -1,3 +1,6 @@
+/**
+ * TEST: checks chunk sizes, merging of tiny sections, and that editing one section changes only one chunk.
+ */
 import { chunkDocument, hashChunk, MIN_SECTION_CHARS } from '../chunker';
 import { MARKDOWN_MAX_CHARS, parseMarkdown } from '../markdown.parser';
 

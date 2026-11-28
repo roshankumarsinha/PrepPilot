@@ -1,3 +1,13 @@
+/**
+ * Makes sure only ONE sync runs at a time.
+ *
+ * Why: the 15-minute timer and a manual `pnpm sync` could start together and both
+ * insert the same chunks twice. Think of it as the only key to a room: whoever has
+ * it syncs, everyone else gets "A sync is already running".
+ *
+ * How: a Postgres "advisory lock". It works across processes (API server, CLI, and
+ * later the MCP server), and Postgres frees it automatically if a process crashes.
+ */
 import { Injectable } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { DatabaseService } from '../database/database.service';

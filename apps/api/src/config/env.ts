@@ -1,3 +1,13 @@
+/**
+ * Reads settings from .env and checks them BEFORE the app starts.
+ *
+ * Why: a typo in .env (e.g. a wrong DATABASE_URL) should stop the app at startup
+ * with a clear message, not cause a confusing error minutes later in a sync.
+ *
+ * Example: DATABASE_URL=mysql://x  ->  app refuses to start with
+ *   "Invalid environment configuration: DATABASE_URL ..."
+ * Example: DATA_DIR=data/repos  ->  becomes /Users/you/PrepPilot/data/repos
+ */
 import { isAbsolute, resolve } from 'node:path';
 import { config as loadDotenv } from 'dotenv';
 import { z } from 'zod';

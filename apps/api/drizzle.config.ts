@@ -1,3 +1,11 @@
+/**
+ * Settings for drizzle-kit, the tool that manages database migrations.
+ *
+ * Used by:
+ *   pnpm db:migrate   -> applies the SQL files in apps/api/drizzle to your database
+ *   pnpm db:generate  -> creates a new SQL file after you change schema.ts
+ *   pnpm db:studio    -> opens a browser view of your tables
+ */
 import { resolve } from 'node:path';
 import { config as loadDotenv } from 'dotenv';
 import { defineConfig } from 'drizzle-kit';

@@ -1,3 +1,16 @@
+/**
+ * The SHAPES of data that flow through ingestion (note -> sections -> chunks).
+ *
+ * The journey of one note:
+ *   file text
+ *     -> parser   -> ParsedDocument (list of Sections: heading + lines)
+ *     -> chunker  -> ChunkDraft[]   (ready to save, with hash and links)
+ *
+ * Example ChunkDraft:
+ *   headingPath: ["Some Important Concepts", "Bloom Filter", "Key Properties"]
+ *   startLine: 18, endLine: 25
+ *   contentHash: "c41d..."   (fingerprint: same text gives the same hash)
+ */
 export type DocumentKind = 'markdown' | 'text' | 'code';
 export type LinkKind = 'chatgpt' | 'youtube' | 'article' | 'other';
 

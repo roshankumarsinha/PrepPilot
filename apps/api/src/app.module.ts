@@ -1,3 +1,12 @@
+/**
+ * The ROOT MODULE: the list of every feature the HTTP server is built from.
+ *
+ * Why: NestJS builds the app from modules. Each import below is one feature
+ * (config, database, embeddings, health check, sync, 15-minute timer). Remove one
+ * and that feature disappears from the server.
+ *
+ * Example: SyncModule adds `POST /sync`; SyncSchedulerModule adds the timer.
+ */
 import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';

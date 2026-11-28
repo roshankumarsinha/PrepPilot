@@ -1,3 +1,14 @@
+/**
+ * Runs a sync automatically on a timer (every 15 minutes by default).
+ *
+ * Why: you push notes to GitHub; within 15 minutes PrepPilot picks them up, without
+ * you running anything.
+ *
+ * Settings in .env:
+ *   SYNC_CRON=(see .env.example)  cron syntax; the default means "every 15 minutes"
+ *   SYNC_SCHEDULE_ENABLED=false  (turns the timer off)
+ * If a sync is already running when the timer fires, this round is skipped.
+ */
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';

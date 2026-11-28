@@ -1,3 +1,11 @@
+/**
+ * ENTRY POINT 1: starts the HTTP server (what `pnpm dev` runs).
+ *
+ * Why: something has to boot NestJS, read the port from .env and start listening.
+ *
+ * Example: `pnpm dev` -> this file -> "API listening on http://localhost:3000".
+ * Then `curl localhost:3000/health` reaches HealthController.
+ */
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';

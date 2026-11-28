@@ -1,3 +1,7 @@
+/**
+ * Settings for the END-TO-END tests (test/*.e2e-spec.ts): real Postgres, real git,
+ * the whole app. They run one at a time because they share one test database.
+ */
 import type { Config } from 'jest';
 
 /** End-to-end tests: boot the real app against a dedicated test database (see global-setup.ts). */

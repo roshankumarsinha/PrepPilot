@@ -1,3 +1,6 @@
+/**
+ * TEST: checks markdown and HTML headings, code blocks and line numbers, using snippets from your real notes.
+ */
 import { chunkDocument } from '../chunker';
 import { parseMarkdown } from '../markdown.parser';
 

@@ -1,3 +1,7 @@
+/**
+ * TEST HELPER: renders a component with its own fresh query cache, so one test's
+ * data never leaks into another.
+ */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';

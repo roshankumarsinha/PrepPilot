@@ -1,3 +1,16 @@
+/**
+ * Every database read and write the sync needs, in one place.
+ *
+ * Why: sync.service.ts describes WHAT happens; this file holds the SQL (how). Keeping
+ * SQL here makes the sync logic easier to read and change.
+ *
+ * Main methods:
+ *   upsertRepos       -> make sure every repo in repos.yaml has a row
+ *   documentsByPath   -> what files are already stored, with their fingerprint
+ *   saveDocument      -> write one file's chunks in ONE transaction (all or nothing)
+ *   startRun / finishRun -> the sync_runs logbook
+ *   listRepos / listRuns -> data for GET /repos and GET /sync/runs
+ */
 import { Injectable } from '@nestjs/common';
 import type { RepoSummary, SyncRun, SyncTrigger } from '@preppilot/shared';
 import { and, count, countDistinct, desc, eq, inArray, isNotNull, notInArray } from 'drizzle-orm';

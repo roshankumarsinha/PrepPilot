@@ -1,3 +1,9 @@
+/**
+ * TEST HELPER: a complete, valid settings object for unit tests.
+ *
+ * Why: tests should not depend on your .env. Override only what a test cares about.
+ * Example: testEnv({ OLLAMA_URL: 'http://ollama:11434/' })
+ */
 import type { Env } from '../config/env';
 
 /** A complete, valid Env for unit tests; override only what a test cares about. */

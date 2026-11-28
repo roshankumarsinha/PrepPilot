@@ -1,3 +1,21 @@
+/**
+ * Talks to Ollama on your Mac to turn chunk text into 768 numbers.
+ *
+ * Why: embeddings are what make "search by meaning" possible in Phase 2. Two texts
+ * about the same idea get similar numbers even if they use different words.
+ *
+ * Example request it sends:
+ *   POST http://localhost:11434/api/embed
+ *   { model: "nomic-embed-text",
+ *     input: ["search_document: Bloom Filter > Key Properties\n\nNo false negatives ..."] }
+ * Response: { embeddings: [[0.021, -0.143, ...]] }
+ *
+ * Extra care built in:
+ * - sends 16 texts per request (faster than one by one)
+ * - waits up to 2 minutes, retries twice on server errors (Ollama busy)
+ * - does NOT retry mistakes that will never work (e.g. model not pulled)
+ * - checks every vector has exactly 768 numbers (what the database column expects)
+ */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { ENV } from '../config/config.module';

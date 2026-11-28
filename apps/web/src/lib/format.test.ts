@@ -1,3 +1,6 @@
+/**
+ * TEST: checks the uptime formatting.
+ */
 import { describe, expect, it } from 'vitest';
 import { formatDuration } from './format';
 

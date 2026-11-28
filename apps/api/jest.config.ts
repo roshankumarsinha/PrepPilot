@@ -1,3 +1,7 @@
+/**
+ * Settings for the API UNIT tests (every *.spec.ts file under src): fast, no database,
+ * no network.
+ */
 import type { Config } from 'jest';
 
 /** Unit tests: fast, no database. Files named `*.spec.ts` next to the code they test. */

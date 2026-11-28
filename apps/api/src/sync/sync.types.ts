@@ -1,3 +1,13 @@
+/**
+ * Shared types and errors for the sync.
+ *
+ * Example RepoSyncResult (one row of the table `pnpm sync` prints):
+ *   { repo: "Some-Important-Concepts", mode: "incremental",
+ *     filesChanged: 1, chunksAdded: 1, chunksRemoved: 1, chunksEmbedded: 1 }
+ *
+ * The two errors become HTTP answers in sync.controller.ts:
+ *   SyncBusyError -> 409,  UnknownRepoError -> 404
+ */
 import type { SyncTrigger } from '@preppilot/shared';
 
 export interface SyncOptions {

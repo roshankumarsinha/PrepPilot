@@ -1,3 +1,12 @@
+# Starts the local database: Postgres 16 with the pgvector extension.
+#
+# Why Docker: one command gives everyone the same database, with nothing to
+# install on your Mac except Docker.
+#
+#   docker compose up -d     start it (in the background)
+#   docker compose stop      stop it (your data is kept in the "pgdata" volume)
+#   docker compose down -v   delete it AND all data (you would need to sync again)
+
 services:
   postgres:
     image: pgvector/pgvector:pg16

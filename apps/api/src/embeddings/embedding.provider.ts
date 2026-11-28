@@ -1,3 +1,12 @@
+/**
+ * The CONTRACT for "turn text into numbers" (embeddings).
+ *
+ * Why an interface: the sync does not care WHO makes the embeddings. Today it is
+ * Ollama; in tests it is a fake (test/fakes.ts) so tests run without Ollama; later
+ * it could be another model. Only this interface is used by the sync.
+ *
+ * Example: embedDocuments(["Bloom Filter > Key Properties ..."]) -> [[0.02, -0.14, ...768 numbers]]
+ */
 /** Injection token for the active {@link EmbeddingProvider}. */
 export const EMBEDDING_PROVIDER = Symbol('EMBEDDING_PROVIDER');
 

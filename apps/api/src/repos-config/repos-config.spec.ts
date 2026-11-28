@@ -1,3 +1,6 @@
+/**
+ * TEST: checks repos.yaml validation, and that the real rules pick exactly the agreed READMEs.
+ */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findProjectRoot } from '../common/project-root';

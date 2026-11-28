@@ -1,3 +1,13 @@
+/**
+ * ENTRY POINT 2: the `pnpm sync` command line tool.
+ *
+ * Why: you can sync your notes from the terminal without starting the web server,
+ * and see a table of what changed. It uses the same SyncService as the API.
+ *
+ * Example:
+ *   pnpm sync                          -> syncs all 8 repos
+ *   pnpm sync Some-Important-Concepts  -> syncs just that one repo
+ */
 import { NestFactory } from '@nestjs/core';
 import { SyncCliModule } from './sync-cli.module';
 import { SyncService } from './sync/sync.service';
