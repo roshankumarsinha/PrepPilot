@@ -1,3 +1,6 @@
+/**
+ * TEST: checks the Ollama client (prefixes, batching, retries, errors) with fetch mocked.
+ */
 import { Logger } from '@nestjs/common';
 import { testEnv } from '../testing/test-env';
 import { OllamaEmbeddingProvider } from './ollama-embedding.provider';

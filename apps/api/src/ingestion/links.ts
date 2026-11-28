@@ -1,3 +1,17 @@
+/**
+ * Finds every link in a chunk and says what kind of link it is.
+ *
+ * Why: many notes are mostly links (ChatGPT chats, YouTube videos, articles).
+ * They are saved in the `links` table so Phase 1b can fetch what is behind them.
+ *
+ * Example:
+ *   <a href="https://chatgpt.com/share/68b1...">ChatGPT Notes</a>
+ *   -> { url: "https://chatgpt.com/share/68b1...", kind: "chatgpt", label: "ChatGPT Notes" }
+ *
+ * Links to localhost or example.com (from code samples) are ignored.
+ * `stripUrls` removes raw URLs from the text sent to the embedding model, since
+ * URLs carry no meaning.
+ */
 import { htmlToPlainText } from './html-to-markdown';
 import type { ExtractedLink, LinkKind } from './types';
 

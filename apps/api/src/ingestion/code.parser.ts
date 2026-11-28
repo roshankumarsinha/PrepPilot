@@ -1,3 +1,14 @@
+/**
+ * Turns one solution file (.cpp / .js) into a chunk titled after the problem.
+ *
+ * Why: a search for "merge two BSTs" should find your solution, and the result
+ * should say which problem and language it is.
+ *
+ * Example: General-DSA-Questions/Binary Search Tree/12_merge2BST.cpp
+ *   -> heading path: [Binary Search Tree, Merge 2 BST (C++)]
+ *   -> content: the code inside ```cpp ... ```
+ * A very long file is split where a new top-level block (comment, function) starts.
+ */
 import { toSourceLines } from './markdown.parser';
 import type { ParsedDocument, SourceLine } from './types';
 

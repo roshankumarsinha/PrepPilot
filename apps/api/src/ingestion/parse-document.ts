@@ -1,3 +1,15 @@
+/**
+ * The FRONT DOOR of ingestion: give it one file, get back its chunks.
+ *
+ * Why: the sync should not care about file types. This picks the right parser by
+ * file extension and adds the document's title and fingerprint.
+ *
+ * Example:
+ *   .md   -> markdown.parser.ts   (README.md, Interview.md)
+ *   .txt  -> text.parser.ts       (impQuestionOnNodejs.txt)
+ *   .cpp/.js -> code.parser.ts    (12_merge2BST.cpp)
+ *   .png  -> null (not indexed)
+ */
 import { createHash } from 'node:crypto';
 import { basename, dirname, extname } from 'node:path';
 import { chunkDocument } from './chunker';

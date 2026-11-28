@@ -1,3 +1,13 @@
+/**
+ * The shape of the GET /health answer, as a Zod schema.
+ *
+ * Why Zod: it is both a TypeScript type (checked while coding) and a runtime check
+ * (the web page verifies the API's answer really looks like this).
+ *
+ * Example:
+ *   { status: "ok", db: { status: "up", latencyMs: 2 }, ollama: { status: "up", latencyMs: 25 },
+ *     uptimeSeconds: 125, timestamp: "2026-11-28T10:00:00.000Z" }
+ */
 import { z } from 'zod';
 
 /** Whether a dependency answered its health probe. */

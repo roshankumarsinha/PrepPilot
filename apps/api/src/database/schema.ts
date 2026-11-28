@@ -1,3 +1,22 @@
+/**
+ * The DATABASE TABLES, written in TypeScript (Drizzle).
+ *
+ * Why: this one file is the source of truth. Migrations (SQL in apps/api/drizzle)
+ * are generated from it, and queries are type-checked against it.
+ *
+ * How the tables relate (one repo has many documents, and so on):
+ *   repos --< documents --< chunks --< links
+ *     \--< sync_runs
+ *
+ * Example rows after syncing your notes:
+ *   repos:     Some-Important-Concepts (last_indexed_sha = 09e9825)
+ *   documents: README.md
+ *   chunks:    "Bloom Filter > Key Properties", lines 18-25, + 768 numbers
+ *   sync_runs: 1 file changed, 1 chunk embedded
+ *
+ * To change a table: edit this file, then
+ *   pnpm --filter @preppilot/api db:generate --name <what-changed>
+ */
 import { sql } from 'drizzle-orm';
 import {
   index,

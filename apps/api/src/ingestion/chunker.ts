@@ -1,3 +1,19 @@
+/**
+ * Turns sections into CHUNKS (the "cards" that get embedded and searched).
+ *
+ * Why: sections come in all sizes. Search works best when each card is one idea
+ * of a reasonable size, so the chunker:
+ *   1. merges a tiny section into the one before it
+ *        e.g. a 2-line "Expected Output" joins its question
+ *   2. splits a long section into pieces of at most about 1,500 characters
+ *        (code: 2,500); each piece repeats the last few lines of the previous one
+ *        so no idea is cut off without context
+ *   3. drops headings that have nothing under them
+ *   4. gives each chunk a FINGERPRINT (hash) of heading path + text
+ *
+ * The fingerprint is what makes syncing cheap: same fingerprint as last time
+ * means "nothing changed, keep the old embedding".
+ */
 import { createHash } from 'node:crypto';
 import { extractLinks, stripUrls } from './links';
 import type { ChunkDraft, ParsedDocument, SourceLine } from './types';

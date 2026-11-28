@@ -1,3 +1,7 @@
+/**
+ * Groups everything the sync needs into one feature: the service, the database
+ * layer, the lock, the git client and the HTTP endpoints.
+ */
 import { Module } from '@nestjs/common';
 import { GitClient } from '../git/git.client';
 import { IndexRepository } from './index.repository';

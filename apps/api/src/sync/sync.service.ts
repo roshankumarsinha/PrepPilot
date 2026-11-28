@@ -1,3 +1,23 @@
+/**
+ * THE HEART OF PHASE 1: keeps the stored chunks in step with your notes on GitHub.
+ *
+ * What one sync does, for each repo:
+ *   1. git: clone (first time) or fetch the latest commit
+ *   2. decide WHAT to read:
+ *        full        -> first sync, repos.yaml changed, or old commit gone: every file
+ *        incremental -> only files in `git diff <last commit>..<new commit>`
+ *        unchanged   -> same commit as last time: nothing to do
+ *   3. for each file: cut into chunks, compare fingerprints with what is stored,
+ *      embed ONLY new chunks, save
+ *   4. remember the new commit and write a row in sync_runs (the logbook)
+ *
+ * Example (your Phase 1 test):
+ *   you added one bullet to "Key Properties" and pushed
+ *   -> incremental: 1 file changed, +1 -1 chunks, 1 embedded (the other 28 were untouched)
+ *
+ * Called by: `pnpm sync` (sync.main.ts), POST /sync (sync.controller.ts) and the
+ * 15-minute timer (sync.scheduler.ts).
+ */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Inject, Injectable, Logger } from '@nestjs/common';

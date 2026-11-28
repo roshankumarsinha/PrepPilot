@@ -1,3 +1,14 @@
+/**
+ * Turns git's raw "what changed" output into a simple list.
+ *
+ * Why: git prints letters (A, M, D, R) separated by NUL characters; the sync wants
+ * "added / modified / deleted" plus the path.
+ *
+ * Example:
+ *   input:  "M\0README.md\0R100\0old.md\0new.md\0"
+ *   output: [ {modified, README.md}, {deleted, old.md}, {added, new.md} ]
+ * A rename becomes delete + add, so the sync only handles three cases.
+ */
 export type FileChangeStatus = 'added' | 'modified' | 'deleted';
 
 export interface FileChange {

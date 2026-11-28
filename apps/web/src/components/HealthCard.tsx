@@ -1,3 +1,13 @@
+/**
+ * The "System health" card on the home page.
+ *
+ * Shows one of four states:
+ *   Checking...                -> request in flight
+ *   All systems operational    -> API, database and Ollama are up
+ *   Degraded + reason          -> e.g. "Database: Down - connect ECONNREFUSED"
+ *   API Unreachable            -> pnpm dev is not running
+ * The "Check again" button asks immediately instead of waiting 10 seconds.
+ */
 import type { DependencyHealth, HealthResponse } from '@preppilot/shared';
 import { useHealth } from '../api/useHealth';
 import { formatDuration } from '../lib/format';

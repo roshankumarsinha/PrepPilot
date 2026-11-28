@@ -1,3 +1,16 @@
+/**
+ * Reads repos.yaml, checks it, and fills in defaults.
+ *
+ * Why: the sync wants a clean list of repos, with branch and exclude rules already
+ * filled in from `defaults:`.
+ *
+ * Example: `defaults: { branch: master }` + an entry without `branch`
+ *   -> that repo gets branch "master".
+ *
+ * `repoConfigHash` is a fingerprint of a repo's include/exclude rules. If you edit
+ * the rules, the fingerprint changes and the next sync re-checks every file
+ * (otherwise a newly included file would be missed, because git says it did not change).
+ */
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { parse as parseYaml } from 'yaml';

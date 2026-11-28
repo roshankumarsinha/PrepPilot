@@ -1,3 +1,13 @@
+/**
+ * The `GET /health` endpoint.
+ *
+ * Why: one URL that says "is everything working?" The web page calls it every
+ * 10 seconds and shows the result.
+ *
+ * Example:
+ *   everything up   -> HTTP 200 {"status":"ok", ...}
+ *   Ollama stopped  -> HTTP 503 {"status":"degraded", "ollama":{"status":"down","error":"..."}}
+ */
 import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import type { HealthResponse } from '@preppilot/shared';
 import type { Response } from 'express';

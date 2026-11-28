@@ -1,3 +1,11 @@
+/**
+ * END-TO-END TEST of the whole sync, using a real git repo and a real database.
+ *
+ * It tells the full story, test by test:
+ *   first sync -> no new commits -> edit one section (exactly 1 chunk embedded,
+ *   the Phase 1 "Done when") -> move a file (0 embedded, reused) -> delete a file
+ *   -> change the include rules (full re-check) -> lock busy -> HTTP endpoints.
+ */
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { RepoSummarySchema, SyncRunSchema } from '@preppilot/shared';

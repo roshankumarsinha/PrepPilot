@@ -1,3 +1,10 @@
+/**
+ * Runs ONCE before the end-to-end tests: prepares a separate test database.
+ *
+ * Why: the tests sync a fake repo, and a sync deletes repos that are not in its
+ * config. On your real database that would wipe your index! So tests use
+ * `preppilot_test`, created and migrated here automatically.
+ */
 import { resolve } from 'node:path';
 import { config as loadDotenv } from 'dotenv';
 import { drizzle } from 'drizzle-orm/node-postgres';

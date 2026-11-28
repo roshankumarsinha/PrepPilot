@@ -1,3 +1,13 @@
+/**
+ * Answers "should this file be indexed?" using a repo's include/exclude rules.
+ *
+ * Why: some repos should only be partly indexed (e.g. only READMEs in
+ * namaste-frontend-system-design).
+ *
+ * Example with include ["Networking/README.md"] and exclude ["Networking/GraphQl/**"]:
+ *   "Networking/Readme.md"         -> true  (letter case is ignored)
+ *   "Networking/GraphQl/README.md" -> false (exclude wins)
+ */
 import picomatch from 'picomatch';
 
 export type FileMatcher = (path: string) => boolean;

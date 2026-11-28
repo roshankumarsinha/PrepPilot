@@ -1,3 +1,16 @@
+/**
+ * The HTTP endpoints for syncing.
+ *
+ * Examples:
+ *   POST /sync               -> 202 {"started":true,"repos":[...8 repos]}  (runs in background)
+ *   POST /sync/DSA           -> 202, syncs only DSA
+ *   POST /sync/nope          -> 404 "Repo nope is not in repos.yaml"
+ *   POST /sync (while busy)  -> 409 "A sync is already running"
+ *   GET  /sync/runs?limit=5  -> the last 5 rows of the logbook
+ *   GET  /repos              -> each repo with its last commit and chunk count
+ *
+ * The controller stays thin: the real work is in SyncService.
+ */
 import {
   Controller,
   Get,

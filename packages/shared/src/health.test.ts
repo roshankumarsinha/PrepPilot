@@ -1,3 +1,6 @@
+/**
+ * TEST: checks the /health response shape.
+ */
 import { describe, expect, it } from 'vitest';
 import { HealthResponseSchema, type HealthResponse } from './health.js';
 
