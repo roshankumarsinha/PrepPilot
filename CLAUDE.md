@@ -61,5 +61,6 @@ calling a phase finished.
 - `pnpm install` — install all workspaces
 - `pnpm db:migrate` — apply database migrations
 - `pnpm sync [repo]` — sync the notes repos in `repos.yaml` now (needs Ollama running)
+- `pnpm videos` — look up titles of new YouTube links in the notes (needs Ollama running)
 - `pnpm dev` — run api + web together
 - `pnpm lint` / `pnpm test` — lint and test everything
