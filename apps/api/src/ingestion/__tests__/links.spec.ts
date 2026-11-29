@@ -17,6 +17,12 @@ describe('extractLinks', () => {
     ]);
   });
 
+  it('does not keep markdown bold around a bare URL as part of the URL', () => {
+    expect(extractLinks('**▶ https://www.youtube.com/watch?v=V5ocs-gHzo4**')).toEqual([
+      { url: 'https://www.youtube.com/watch?v=V5ocs-gHzo4', kind: 'youtube', label: null },
+    ]);
+  });
+
   it('ignores localhost and example hosts used in code samples', () => {
     expect(
       extractLinks('fetch("http://localhost:3000/api"); https://api.example.com/users'),

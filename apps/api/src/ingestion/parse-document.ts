@@ -80,6 +80,27 @@ export function processDocument(input: DocumentInput): ProcessedDocument | null 
 }
 
 /**
+ * The single chunk for a YouTube video found in the notes: its title and channel.
+ *
+ * Example: processVideo('Node.js Tutorials - 44 - Timer Queue', 'Codevolution')
+ *   -> heading path ['YouTube · Node.js Tutorials - 44 - Timer Queue']
+ *   -> content 'YouTube video "Node.js Tutorials - 44 - Timer Queue" by Codevolution.'
+ */
+export function processVideo(title: string, channel: string | null): ProcessedDocument {
+  const heading = `YouTube · ${title}`;
+  const by = channel ? ` by ${channel}` : '';
+  const markdown = `YouTube video "${title}"${by}.`;
+  const contentHash = createHash('sha256')
+    .update(`v${PARSER_VERSION}\n${heading}\n${markdown}`)
+    .digest('hex');
+  const chunks = chunkDocument(parseMarkdown(markdown, heading)).map((chunk) => ({
+    ...chunk,
+    links: [],
+  }));
+  return { kind: 'markdown', title: heading, contentHash, problemKey: null, chunks };
+}
+
+/**
  * Title used as the first heading of every chunk: a README is named after its folder (or the
  * repo, at the root); any other file after its own name.
  */

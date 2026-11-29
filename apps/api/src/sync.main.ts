@@ -9,7 +9,7 @@
  *   pnpm sync Some-Important-Concepts  -> syncs just that one repo
  */
 import { NestFactory } from '@nestjs/core';
-import { SyncCliModule } from './sync-cli.module';
+import { CliModule } from './cli.module';
 import { SyncService } from './sync/sync.service';
 import type { RepoSyncResult } from './sync/sync.types';
 
@@ -19,7 +19,7 @@ import type { RepoSyncResult } from './sync/sync.types';
  */
 async function main(): Promise<void> {
   const repo = process.argv[2];
-  const app = await NestFactory.createApplicationContext(SyncCliModule);
+  const app = await NestFactory.createApplicationContext(CliModule);
   app.useLogger(['log', 'warn', 'error']);
   app.enableShutdownHooks();
   try {

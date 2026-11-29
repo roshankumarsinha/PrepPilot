@@ -18,7 +18,8 @@ import type { ExtractedLink, LinkKind } from './types';
 const HTML_ANCHOR = /<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
 const MARKDOWN_LINK = /\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
 const BARE_URL = /https?:\/\/[^\s<>"'`)\]]+/g;
-const TRAILING_PUNCTUATION = /[.,;:!?'"`]+$/;
+/** Stripped from the end of a bare URL: punctuation, and markdown bold/strike (`**url**`). */
+const TRAILING_PUNCTUATION = /[.,;:!?'"`*~]+$/;
 
 /** Hosts that only appear in code samples, never as references worth keeping. */
 const IGNORED_HOSTS =

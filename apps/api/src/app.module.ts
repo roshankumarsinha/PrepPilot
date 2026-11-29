@@ -12,6 +12,7 @@ import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { EmbeddingsModule } from './embeddings/embeddings.module';
 import { HealthModule } from './health/health.module';
+import { VideosModule } from './videos/videos.module';
 import { SyncSchedulerModule } from './sync/sync-scheduler.module';
 import { SyncModule } from './sync/sync.module';
 
@@ -22,6 +23,7 @@ import { SyncModule } from './sync/sync.module';
     EmbeddingsModule,
     HealthModule,
     SyncModule,
+    VideosModule,
     SyncSchedulerModule,
   ],
 })

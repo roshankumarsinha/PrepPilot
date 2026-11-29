@@ -65,6 +65,22 @@ Syncs run every 15 minutes while the API is up (`SYNC_CRON`, `SYNC_SCHEDULE_ENAB
 | `POST /sync`       | Start syncing every repo in the background (409 if one is running) |
 | `POST /sync/:repo` | Start syncing one repo                                             |
 
+## YouTube videos
+
+Every YouTube link in your notes gets a row in `videos`. Its title and channel come from
+YouTube's official oEmbed endpoint (no API key, no scraping) and are stored as one small
+chunk, so asking about a topic also finds the videos you saved for it.
+
+Each video ends up `fetched`, `gone` (deleted or private) or `failed` (retried up to 3
+times). A fetched video is not looked up again. After each scheduled sync, up to 50 new
+videos are looked up automatically; `pnpm videos` does it now.
+
+| Endpoint                  | What it does                                                    |
+| ------------------------- | --------------------------------------------------------------- |
+| `GET /videos`             | Every video with its title and the notes that link it           |
+| `GET /videos?status=gone` | Deleted or private videos, so you can fix those links           |
+| `POST /videos/fetch`      | Look up new videos in the background (409 if a sync is running) |
+
 ## Scripts
 
 | Command            | What it does                                                          |

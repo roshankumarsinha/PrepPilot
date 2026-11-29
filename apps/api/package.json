@@ -13,7 +13,8 @@
     "test:e2e": "node --experimental-vm-modules --no-warnings=ExperimentalWarning ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.config.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "sync": "nest build && node dist/sync.main.js"
+    "sync": "nest build && node dist/sync.main.js",
+    "videos": "nest build && node dist/videos.main.js"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
