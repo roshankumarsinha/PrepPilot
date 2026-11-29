@@ -13,6 +13,7 @@
     "build": "pnpm -r build",
     "db:migrate": "pnpm --filter @preppilot/api db:migrate",
     "sync": "pnpm --filter @preppilot/api sync",
+    "videos": "pnpm --filter @preppilot/api videos",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",

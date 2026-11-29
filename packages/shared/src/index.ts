@@ -6,3 +6,4 @@
  */
 export * from './health.js';
 export * from './sync.js';
+export * from './videos.js';
