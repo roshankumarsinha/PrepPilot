@@ -20,6 +20,9 @@ import type { ProcessedDocument } from '../ingestion/parse-document';
 import type { RepoConfig } from '../repos-config/repos-config.schema';
 import type { ChunkPlan, StoredChunk } from './chunk-plan';
 
+/** Who a document belongs to: a notes repo (a file) or a YouTube video (its title). */
+export type DocumentOwner = { repoId: number } | { videoId: number };
+
 export interface StoredDocument {
   id: number;
   contentHash: string;
@@ -146,17 +149,18 @@ export class IndexRepository {
    * updated positions of unchanged chunks, and new chunks with their links and embeddings.
    */
   async saveDocument(input: {
-    repoId: number;
+    owner: DocumentOwner;
     path: string;
     processed: ProcessedDocument;
     plan: ChunkPlan;
     embeddings: Map<string, number[]>;
     model: string;
   }): Promise<void> {
-    const { repoId, path, processed, plan, embeddings, model } = input;
+    const { owner, path, processed, plan, embeddings, model } = input;
     await this.db.transaction(async (tx) => {
       const documentValues = {
-        repoId,
+        repoId: 'repoId' in owner ? owner.repoId : null,
+        videoId: 'videoId' in owner ? owner.videoId : null,
         path,
         kind: processed.kind,
         title: processed.title,
@@ -167,7 +171,10 @@ export class IndexRepository {
       const [document] = await tx
         .insert(documents)
         .values(documentValues)
-        .onConflictDoUpdate({ target: [documents.repoId, documents.path], set: documentValues })
+        .onConflictDoUpdate({
+          target: 'repoId' in owner ? [documents.repoId, documents.path] : [documents.videoId],
+          set: documentValues,
+        })
         .returning({ id: documents.id });
       if (!document) throw new Error(`Could not save document ${path}`);
 
@@ -179,6 +186,14 @@ export class IndexRepository {
           .set({ ordinal: draft.ordinal, startLine: draft.startLine, endLine: draft.endLine })
           .where(eq(chunks.id, id));
       }
+      // Unchanged text keeps its embedding, but its links are rewritten: a parser fix
+      // (e.g. how URLs are read) changes the links without changing the text.
+      const keptIds = plan.keep.map((k) => k.id);
+      if (keptIds.length > 0) await tx.delete(links).where(inArray(links.chunkId, keptIds));
+      const keptLinks = plan.keep.flatMap(({ id, draft }) =>
+        draft.links.map((link) => ({ chunkId: id, ...link })),
+      );
+      if (keptLinks.length > 0) await tx.insert(links).values(keptLinks);
 
       for (const draft of plan.insert) {
         const embedding = embeddings.get(draft.contentHash);

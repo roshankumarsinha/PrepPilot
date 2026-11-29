@@ -24,13 +24,12 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
 import type { RepoRow } from '../database/schema';
-import { EMBEDDING_PROVIDER, type EmbeddingProvider } from '../embeddings/embedding.provider';
 import { GitClient } from '../git/git.client';
 import { isSupportedFile, processDocument } from '../ingestion/parse-document';
 import { createFileMatcher, type FileMatcher } from '../repos-config/file-matcher';
 import { loadReposConfig, repoConfigHash } from '../repos-config/repos-config.loader';
 import type { RepoConfig } from '../repos-config/repos-config.schema';
-import { planChunkChanges } from './chunk-plan';
+import { DocumentIndexer } from './document-indexer';
 import { IndexRepository, type RunCounts, type StoredDocument } from './index.repository';
 import { SyncLock, type HeldLock } from './sync-lock';
 import {
@@ -58,10 +57,10 @@ export class SyncService {
 
   constructor(
     @Inject(ENV) private readonly env: Env,
-    @Inject(EMBEDDING_PROVIDER) private readonly embedder: EmbeddingProvider,
     private readonly git: GitClient,
     private readonly index: IndexRepository,
     private readonly lock: SyncLock,
+    private readonly indexer: DocumentIndexer,
   ) {}
 
   /** Runs a sync and waits for it. Used by the CLI, the scheduler and tests. */
@@ -256,50 +255,14 @@ export class SyncService {
       content,
       codePairs: config.codePairs,
     });
-    if (!processed || stored?.contentHash === processed.contentHash) return;
+    if (!processed) return;
 
-    const existing = stored ? await this.index.chunksOfDocument(stored.id) : [];
-    const plan = planChunkChanges(existing, processed.chunks, this.embedder.model);
-    const embeddings = await this.embeddingsFor(
-      plan.insert.map((d) => ({ hash: d.contentHash, text: d.embeddingText })),
-      counts,
-    );
-
-    await this.index.saveDocument({
-      repoId,
-      path,
-      processed,
-      plan,
-      embeddings,
-      model: this.embedder.model,
-    });
+    const changes = await this.indexer.save({ owner: { repoId }, path, processed, stored });
+    if (!changes) return;
     counts.filesChanged += 1;
-    counts.chunksAdded += plan.insert.length;
-    counts.chunksRemoved += plan.remove.length;
-  }
-
-  /** Reuses stored embeddings for known text and embeds the rest in one batch. */
-  private async embeddingsFor(
-    items: { hash: string; text: string }[],
-    counts: RunCounts,
-  ): Promise<Map<string, number[]>> {
-    const embeddings = await this.index.reusableEmbeddings(
-      items.map((i) => i.hash),
-      this.embedder.model,
-    );
-    const missing = [
-      ...new Map(items.filter((i) => !embeddings.has(i.hash)).map((i) => [i.hash, i])).values(),
-    ];
-    if (missing.length === 0) return embeddings;
-
-    const vectors = await this.embedder.embedDocuments(missing.map((i) => i.text));
-    missing.forEach((item, i) => {
-      const vector = vectors[i];
-      if (!vector) throw new Error('The embedding model returned fewer vectors than requested');
-      embeddings.set(item.hash, vector);
-    });
-    counts.chunksEmbedded += missing.length;
-    return embeddings;
+    counts.chunksAdded += changes.chunksAdded;
+    counts.chunksRemoved += changes.chunksRemoved;
+    counts.chunksEmbedded += changes.chunksEmbedded;
   }
 
   private logResult(r: RepoSyncResult): void {

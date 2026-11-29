@@ -19,6 +19,7 @@
  */
 import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
   integer,
   pgEnum,
@@ -37,6 +38,12 @@ export const documentKind = pgEnum('document_kind', ['markdown', 'text', 'code']
 export const linkKind = pgEnum('link_kind', ['chatgpt', 'youtube', 'article', 'other']);
 export const syncTrigger = pgEnum('sync_trigger', ['manual', 'schedule', 'cli']);
 export const syncStatus = pgEnum('sync_status', ['running', 'success', 'failed']);
+/**
+ * What happened when we asked YouTube about a video:
+ *   pending -> not asked yet     fetched -> title and channel stored as a chunk
+ *   gone    -> deleted, private or not a video    failed -> network error; retried later
+ */
+export const videoStatus = pgEnum('video_status', ['pending', 'fetched', 'gone', 'failed']);
 
 /** One row per notes repo in repos.yaml. */
 export const repos = pgTable('repos', {
@@ -57,14 +64,36 @@ export const repos = pgTable('repos', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-/** One row per indexed file. */
+/**
+ * One row per unique YouTube URL found in the notes (Phase 1b).
+ * Its title and channel come from YouTube's oEmbed API and are stored as a small chunk, so
+ * asking about a topic also finds the videos you saved for it. When a URL disappears from
+ * every note, its row (and its chunk) is deleted.
+ */
+export const videos = pgTable('videos', {
+  id: serial('id').primaryKey(),
+  url: text('url').notNull().unique(),
+  status: videoStatus('status').notNull().default('pending'),
+  title: text('title'),
+  channel: text('channel'),
+  /** Why the status is what it is, in plain words (e.g. "YouTube has no public video here"). */
+  detail: text('detail'),
+  attempts: integer('attempts').notNull().default(0),
+  fetchedAt: timestamp('fetched_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * One row per indexed file (repo_id set) or per YouTube video (video_id set), never both.
+ * A video is stored like a note so search finds both the same way.
+ */
 export const documents = pgTable(
   'documents',
   {
     id: serial('id').primaryKey(),
-    repoId: integer('repo_id')
-      .notNull()
-      .references(() => repos.id, { onDelete: 'cascade' }),
+    repoId: integer('repo_id').references(() => repos.id, { onDelete: 'cascade' }),
+    videoId: integer('video_id').references(() => videos.id, { onDelete: 'cascade' }),
+    /** Repo-relative path for notes; the URL for videos. */
     path: text('path').notNull(),
     kind: documentKind('kind').notNull(),
     title: text('title').notNull(),
@@ -76,7 +105,9 @@ export const documents = pgTable(
   },
   (t) => [
     uniqueIndex('documents_repo_path_idx').on(t.repoId, t.path),
+    uniqueIndex('documents_video_idx').on(t.videoId),
     index('documents_problem_key_idx').on(t.problemKey),
+    check('documents_one_owner', sql`(${t.repoId} is null) <> (${t.videoId} is null)`),
   ],
 );
 
@@ -149,3 +180,4 @@ export type RepoRow = typeof repos.$inferSelect;
 export type DocumentRow = typeof documents.$inferSelect;
 export type ChunkRow = typeof chunks.$inferSelect;
 export type SyncRunRow = typeof syncRuns.$inferSelect;
+export type VideoRow = typeof videos.$inferSelect;

@@ -7,17 +7,21 @@
  * Settings in .env:
  *   SYNC_CRON=(see .env.example)  cron syntax; the default means "every 15 minutes"
  *   SYNC_SCHEDULE_ENABLED=false  (turns the timer off)
- * If a sync is already running when the timer fires, this round is skipped.
+ * After each sync it also looks up the titles of up to 50 new YouTube links (Phase 1b).
+If a sync is already running when the timer fires, this round is skipped.
  */
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
 import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
+import { VideosService } from '../videos/videos.service';
 import { SyncService } from './sync.service';
 import { SyncBusyError } from './sync.types';
 
 const JOB_NAME = 'sync-repos';
+/** At most this many videos are looked up per timer tick, so one tick never takes too long. */
+const VIDEOS_PER_TICK = 50;
 
 /** Runs the sync on the `SYNC_CRON` schedule (every 15 minutes by default). */
 @Injectable()
@@ -27,6 +31,7 @@ export class SyncScheduler implements OnApplicationBootstrap {
   constructor(
     @Inject(ENV) private readonly env: Env,
     private readonly sync: SyncService,
+    private readonly videos: VideosService,
     private readonly registry: SchedulerRegistry,
   ) {}
 
@@ -44,6 +49,8 @@ export class SyncScheduler implements OnApplicationBootstrap {
   async tick(): Promise<void> {
     try {
       await this.sync.runNow({ trigger: 'schedule' });
+      // New YouTube links found by the sync get their titles right away, a few at a time.
+      await this.videos.fetchNow(VIDEOS_PER_TICK);
     } catch (error) {
       if (error instanceof SyncBusyError) {
         this.logger.log('Skipping scheduled sync: another sync is running');

@@ -15,6 +15,13 @@
       "when": 1795810279954,
       "tag": "0001_phase_1_ingestion",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795978636916,
+      "tag": "0002_phase_1b_youtube_videos",
+      "breakpoints": true
     }
   ]
 }
