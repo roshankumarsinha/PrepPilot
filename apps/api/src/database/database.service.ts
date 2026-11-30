@@ -14,13 +14,17 @@ import { ENV } from '../config/config.module';
 import * as schema from './schema';
 import type { Env } from '../config/env';
 
+/** The Drizzle client type, aware of every table in schema.ts (typed queries). */
 export type Database = NodePgDatabase<typeof schema>;
 
 /** Owns the Postgres connection pool and the Drizzle client built on it. */
 @Injectable()
 export class DatabaseService implements OnApplicationShutdown {
+  /** Writes warnings, e.g. when an idle connection is lost. */
   private readonly logger = new Logger(DatabaseService.name);
+  /** Up to 10 reusable Postgres connections. Also used directly for raw SQL (advisory locks, NOTIFY). */
   readonly pool: Pool;
+  /** Typed query builder over the pool. Example: `db.select().from(repos)`. */
   readonly db: Database;
 
   constructor(@Inject(ENV) env: Env) {
@@ -43,6 +47,7 @@ export class DatabaseService implements OnApplicationShutdown {
     await this.db.execute(sql`select 1`);
   }
 
+  /** Closes every connection when the app stops, so Postgres is not left with dangling sessions. */
   async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
   }

@@ -33,11 +33,13 @@ import type { ChunkPlan, StoredChunk } from './chunk-plan';
 /** Who a document belongs to: a notes repo (a file) or a YouTube video (its title). */
 export type DocumentOwner = { repoId: number } | { videoId: number };
 
+/** A document already in the database: its id and the fingerprint of the content it was built from. */
 export interface StoredDocument {
   id: number;
   contentHash: string;
 }
 
+/** Running totals of one repo sync, written to `sync_runs` at the end. */
 export interface RunCounts {
   filesChanged: number;
   chunksAdded: number;
@@ -84,6 +86,7 @@ export class IndexRepository {
     return removed.map((r) => r.name);
   }
 
+  /** Adds a "running" row to the sync log and returns its id. */
   async startRun(repoId: number, trigger: SyncTrigger, fromSha: string | null): Promise<number> {
     const [run] = await this.db
       .insert(syncRuns)
@@ -93,6 +96,7 @@ export class IndexRepository {
     return run.id;
   }
 
+  /** Completes a sync log row: status, counts, final commit, duration and any error. */
   async finishRun(
     runId: number,
     result: RunCounts & {
@@ -116,10 +120,12 @@ export class IndexRepository {
       .where(eq(repos.id, repoId));
   }
 
+  /** Updates only the last-sync time of a repo. Not used at the moment. */
   async markChecked(repoId: number): Promise<void> {
     await this.db.update(repos).set({ lastSyncedAt: new Date() }).where(eq(repos.id, repoId));
   }
 
+  /** Every document of a repo, by path, with its fingerprint (to skip unchanged files). */
   async documentsByPath(repoId: number): Promise<Map<string, StoredDocument>> {
     const rows = await this.db
       .select({ id: documents.id, path: documents.path, contentHash: documents.contentHash })
@@ -128,6 +134,7 @@ export class IndexRepository {
     return new Map(rows.map((r) => [r.path, { id: r.id, contentHash: r.contentHash }]));
   }
 
+  /** The chunks currently stored for one document, for the keep/insert/remove plan. */
   async chunksOfDocument(documentId: number): Promise<StoredChunk[]> {
     return this.db
       .select({ id: chunks.id, contentHash: chunks.contentHash, embedModel: chunks.embedModel })
@@ -268,6 +275,7 @@ export class IndexRepository {
     };
   }
 
+  /** Every repo with its document and chunk counts (GET /repos). */
   async listRepos(): Promise<RepoSummary[]> {
     const rows = await this.db
       .select({
@@ -289,6 +297,7 @@ export class IndexRepository {
     return rows.map((r) => ({ ...r, lastSyncedAt: r.lastSyncedAt?.toISOString() ?? null }));
   }
 
+  /** The sync log, newest first, optionally for one repo (GET /sync/runs). */
   async listRuns(options: { limit: number; repo?: string }): Promise<SyncRun[]> {
     const rows = await this.db
       .select({ run: syncRuns, repo: repos.name })

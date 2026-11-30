@@ -11,6 +11,7 @@
  */
 import { plainText, snippetParts } from '../lib/snippet-text';
 
+/** Renders the snippet as plain text with <mark> around each matched word. */
 export function Snippet({ text }: { text: string }) {
   return (
     <p className="text-muted-foreground line-clamp-4 text-sm leading-relaxed whitespace-pre-line">

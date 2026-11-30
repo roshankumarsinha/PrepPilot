@@ -11,8 +11,10 @@
  */
 import type { AppEvent } from '@preppilot/shared';
 
+/** Where one repo is in the current sync. */
 export type RepoSyncState = 'waiting' | 'running' | 'done' | 'failed';
 
+/** Everything the progress panel shows for one repo. */
 export interface RepoProgress {
   repo: string;
   state: RepoSyncState;
@@ -24,6 +26,7 @@ export interface RepoProgress {
   error: string | null;
 }
 
+/** The whole sync as seen through live events. */
 export interface SyncProgress {
   /** True from "sync.started" until "sync.finished". */
   active: boolean;
@@ -32,6 +35,7 @@ export interface SyncProgress {
   finishedAt: string | null;
 }
 
+/** Nothing has happened yet: no sync, no repos. */
 export const initialSyncProgress: SyncProgress = {
   active: false,
   repos: [],
@@ -39,6 +43,7 @@ export const initialSyncProgress: SyncProgress = {
   finishedAt: null,
 };
 
+/** Returns the new progress after one event (a reducer: never changes `progress` itself). */
 export function applyEvent(progress: SyncProgress, event: AppEvent): SyncProgress {
   const update = (repo: string, change: Partial<RepoProgress>): SyncProgress => ({
     ...progress,

@@ -8,6 +8,7 @@ import { Global, Module } from '@nestjs/common';
 import { EMBEDDING_PROVIDER } from './embedding.provider';
 import { OllamaEmbeddingProvider } from './ollama-embedding.provider';
 
+/** Global: binds EMBEDDING_PROVIDER to OllamaEmbeddingProvider for the whole app. */
 @Global()
 @Module({
   providers: [{ provide: EMBEDDING_PROVIDER, useClass: OllamaEmbeddingProvider }],

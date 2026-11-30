@@ -20,6 +20,7 @@ import { ReposFileSchema, type RepoConfig } from './repos-config.schema';
 
 /** Thrown when repos.yaml is missing, is not valid YAML, or does not match the schema. */
 export class ReposConfigError extends Error {
+  /** Shown in logs and stack traces as the error's type. */
   override readonly name = 'ReposConfigError';
 }
 
@@ -50,6 +51,7 @@ export function parseReposConfig(yamlText: string, source = 'repos.yaml'): RepoC
   }));
 }
 
+/** Reads repos.yaml from disk and parses it (see parseReposConfig). */
 export async function loadReposConfig(path: string): Promise<RepoConfig[]> {
   let text: string;
   try {

@@ -14,6 +14,7 @@ import { formatRelativeTime } from '../lib/format';
 import type { RepoProgress } from '../live/sync-progress';
 import { useLiveEvents } from '../live/live-events-context';
 
+/** The live progress card; hidden until the first sync event arrives. */
 export function SyncProgressPanel() {
   const { sync } = useLiveEvents();
   if (sync.repos.length === 0) return null;
@@ -38,6 +39,7 @@ export function SyncProgressPanel() {
   );
 }
 
+/** One repo: icon, name, progress bar (while running) and a status text. */
 function RepoProgressRow({ repo }: { repo: RepoProgress }) {
   const percent =
     repo.total === 0
@@ -67,6 +69,7 @@ function RepoProgressRow({ repo }: { repo: RepoProgress }) {
   );
 }
 
+/** Right-hand status text, e.g. "120 / 319 files" or "1 file changed - 1 embedded". */
 function progressText(repo: RepoProgress): string {
   switch (repo.state) {
     case 'waiting':
@@ -82,6 +85,7 @@ function progressText(repo: RepoProgress): string {
   }
 }
 
+/** Clock (waiting), spinner (running), tick (done) or cross (failed). */
 function StateIcon({ state }: { state: RepoProgress['state'] }) {
   switch (state) {
     case 'waiting':

@@ -12,9 +12,12 @@
 import { blankLineBlockStarts, toSourceLines } from './markdown.parser';
 import type { ParsedDocument, Section, SourceLine } from './types';
 
+/** A line of only === or --- (at least 3), used under headings in .txt notes. */
 const UNDERLINE = /^\s*(={3,}|-{3,})\s*$/;
+/** A line starting with a number like "12. " or "3) ". */
 const NUMBERED_QUESTION = /^\s*\d+[.)]\s/;
 
+/** Size cap for a .txt chunk. */
 export const TEXT_MAX_CHARS = 1_500;
 
 /**
@@ -31,8 +34,12 @@ export const TEXT_MAX_CHARS = 1_500;
  */
 export function parseText(text: string, title: string): ParsedDocument {
   const lines = toSourceLines(text);
+  // Finished sections, in file order.
   const sections: Section[] = [];
+  // Headings above the current line, outermost first. Example after "# A", "## B", "### C":
+  // [{1, A}, {2, B}, {3, C}]; a new "## D" pops B and C, giving the path [A, D].
   const stack: { level: number; text: string }[] = [];
+  // The section being filled; text before the first heading goes into a heading-less one.
   let current: Section = { headingPath: [], headingLines: [], bodyLines: [] };
 
   for (let i = 0; i < lines.length; i++) {
@@ -76,6 +83,7 @@ export function parseText(text: string, title: string): ParsedDocument {
   };
 }
 
+/** Whether any line has text other than === / --- layout lines. */
 function hasContent(lines: SourceLine[]): boolean {
   return lines.some((l) => l.text.trim() !== '' && !UNDERLINE.test(l.text));
 }

@@ -27,9 +27,11 @@ const CANDIDATES_PER_SEARCH = 50;
 
 /** Thrown when vector search is needed but the embedding model cannot be reached. */
 export class EmbeddingUnavailableError extends Error {
+  /** Shown in logs and stack traces as the error's type. */
   override readonly name = 'EmbeddingUnavailableError';
 }
 
+/** Answers a search query (see the header for the steps). */
 @Injectable()
 export class SearchService {
   constructor(
@@ -37,6 +39,7 @@ export class SearchService {
     private readonly repository: SearchRepository,
   ) {}
 
+  /** Runs one search from question to final, tidied result list. */
   async search(query: SearchQuery): Promise<SearchResponse> {
     const startedAt = Date.now();
     const filters: SearchFilters = {
@@ -45,6 +48,8 @@ export class SearchService {
       pathPrefix: query.pathPrefix,
     };
 
+    // Both searches run at the same time. allVector: [{ id, similarity }] best first;
+    // keyword: chunk ids best first. A mode that skips a search gets an empty list.
     const [allVector, keyword] = await Promise.all([
       query.mode === 'keyword' ? [] : this.vectorMatches(query.q, filters),
       query.mode === 'vector'
@@ -61,17 +66,23 @@ export class SearchService {
       query.mode === 'hybrid'
         ? allVector.filter((m) => m.similarity >= this.embedder.minUsefulSimilarity)
         : allVector;
+    // One merged list, best first: [{ id, score, sources: ['vector', 'keyword'] }, ...]
     const fused = reciprocalRankFusion<'vector' | 'keyword'>([
       { source: 'vector', ids: vector.map((m) => m.id) },
       { source: 'keyword', ids: keyword },
     ]);
+    // chunk id -> cosine similarity, shown on each result as "79%".
     const similarity = new Map(vector.map((m) => [m.id, m.similarity]));
+    // chunk id -> everything needed to display it (repo, path, lines, snippet...).
     const details = await this.repository.details(
       fused.map((f) => f.id),
       query.q,
     );
 
+    // The final list (at most query.limit results).
     const results: SearchResult[] = [];
+    // group key -> the result already shown for that group, and the files it covers, so a
+    // later C++/JS twin is added to "also in" instead of becoming a second result.
     const byGroup = new Map<string, { result: SearchResult; places: Set<string> }>();
     for (const { id, score, sources } of fused) {
       const chunk = details.get(id);
@@ -95,6 +106,7 @@ export class SearchService {
     return { query: query.q, mode: query.mode, tookMs: Date.now() - startedAt, results };
   }
 
+  /** Embeds the question and finds the closest chunks; explains clearly if Ollama is down. */
   private async vectorMatches(question: string, filters: SearchFilters) {
     let embedding: number[];
     try {
@@ -120,6 +132,7 @@ function groupKey(chunk: ChunkDetails): string {
     : `text:${chunk.contentHash}`;
 }
 
+/** Builds the result object the API returns for one chunk. */
 function toResult(
   chunk: ChunkDetails,
   score: number,
@@ -147,6 +160,7 @@ function toResult(
   };
 }
 
+/** Where a result links to: the YouTube video, or the exact lines on GitHub (null if the repo isn't on GitHub). */
 function sourceUrl(chunk: ChunkDetails): string | null {
   if (chunk.videoUrl !== null) return chunk.videoUrl;
   if (!chunk.repoUrl || !chunk.commit) return null;

@@ -11,6 +11,7 @@ import { EventPublisher } from './event-publisher';
 import { EventStreamService } from './event-stream.service';
 import { EventsController } from './events.controller';
 
+/** Publishing events: global, used by the sync and video lookup in every process. */
 @Global()
 @Module({
   providers: [EventPublisher],
@@ -18,6 +19,7 @@ import { EventsController } from './events.controller';
 })
 export class EventsModule {}
 
+/** Receiving events and serving GET /events: API server only. */
 @Module({
   controllers: [EventsController],
   providers: [EventStreamService],

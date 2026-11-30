@@ -14,8 +14,11 @@ import { dirname, join } from 'node:path';
 
 /** A throwaway git repository that plays the role of a notes repo on GitHub. */
 export class GitFixture {
+  /** Temporary folder holding everything; deleted by cleanup(). */
   readonly root = mkdtempSync(join(tmpdir(), 'preppilot-e2e-'));
+  /** The fake "GitHub" repo the sync clones from. */
   readonly origin = join(this.root, 'origin');
+  /** Where the sync puts its clones (DATA_DIR in tests). */
   readonly dataDir = join(this.root, 'data');
 
   constructor() {
@@ -26,6 +29,7 @@ export class GitFixture {
     this.git('config', 'commit.gpgsign', 'false');
   }
 
+  /** Creates or overwrites a file in the repo (folders created as needed). */
   write(path: string, content: string): this {
     const full = join(this.origin, path);
     mkdirSync(dirname(full), { recursive: true });
@@ -33,12 +37,14 @@ export class GitFixture {
     return this;
   }
 
+  /** Commits every change and returns the new commit hash. */
   commit(message: string): string {
     this.git('add', '-A');
     this.git('commit', '-m', message);
     return this.git('rev-parse', 'HEAD').trim();
   }
 
+  /** Runs a git command inside the fake repo and returns its output. */
   git(...args: string[]): string {
     return execFileSync('git', ['-C', this.origin, ...args], { encoding: 'utf8' });
   }
@@ -53,6 +59,7 @@ export class GitFixture {
     return path;
   }
 
+  /** Deletes the temporary folder. */
   cleanup(): void {
     rmSync(this.root, { recursive: true, force: true });
   }

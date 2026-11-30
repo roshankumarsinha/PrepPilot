@@ -15,14 +15,18 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { AppEventInput } from '@preppilot/shared';
 import { DatabaseService } from '../database/database.service';
 
+/** The Postgres NOTIFY channel every PrepPilot event travels on. */
 export const EVENTS_CHANNEL = 'preppilot_events';
 
+/** Sends one event to every listener through Postgres (see the header). */
 @Injectable()
 export class EventPublisher {
+  /** Logs events that could not be published. */
   private readonly logger = new Logger(EventPublisher.name);
 
   constructor(private readonly database: DatabaseService) {}
 
+  /** Stamps the event with the current time and sends it. Never throws. */
   async publish(event: AppEventInput): Promise<void> {
     try {
       const payload = JSON.stringify({ ...event, at: new Date().toISOString() });

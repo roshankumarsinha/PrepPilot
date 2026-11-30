@@ -7,12 +7,14 @@ import { NavLink, Outlet } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useLiveEvents } from '../live/live-events-context';
 
+/** Sidebar links, in order. */
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/repos', label: 'Repos & Sync', icon: FolderGit2 },
   { to: '/search', label: 'Search', icon: Search },
 ];
 
+/** Sidebar plus the current page (`<Outlet />` is where the page appears). */
 export function AppLayout() {
   const { connected } = useLiveEvents();
   return (

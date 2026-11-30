@@ -19,6 +19,7 @@ import type { ProcessedDocument } from '../ingestion/parse-document';
 import { planChunkChanges } from './chunk-plan';
 import { IndexRepository, type DocumentOwner, type StoredDocument } from './index.repository';
 
+/** What saving one document changed. Example: { chunksAdded: 1, chunksRemoved: 1, chunksEmbedded: 1 }. */
 export interface IndexCounts {
   chunksAdded: number;
   chunksRemoved: number;
@@ -26,6 +27,7 @@ export interface IndexCounts {
   chunksEmbedded: number;
 }
 
+/** Saves documents incrementally (see the header). */
 @Injectable()
 export class DocumentIndexer {
   constructor(

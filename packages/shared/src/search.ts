@@ -12,12 +12,18 @@ import { z } from 'zod';
 
 /** hybrid = meaning + exact words (default) · vector = meaning only · keyword = exact words only */
 export const SearchModeSchema = z.enum(['hybrid', 'vector', 'keyword']);
+/** hybrid, vector or keyword. */
 export type SearchMode = z.infer<typeof SearchModeSchema>;
 
 /** notes = your repos · videos = YouTube titles · all = both */
 export const SearchKindSchema = z.enum(['all', 'notes', 'videos']);
+/** all, notes or videos. */
 export type SearchKind = z.infer<typeof SearchKindSchema>;
 
+/**
+ * Every GET /search parameter, with its default.
+ * Example: { q: "bloom filter" } becomes { q, mode: "hybrid", kind: "all", repos: [], limit: 10 }.
+ */
 export const SearchQuerySchema = z.object({
   q: z.string().trim().min(1, 'Type something to search for').max(500),
   mode: SearchModeSchema.default('hybrid'),
@@ -28,8 +34,10 @@ export const SearchQuerySchema = z.object({
   pathPrefix: z.string().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
+/** A validated search request. */
 export type SearchQuery = z.infer<typeof SearchQuerySchema>;
 
+/** A result from a note: repo, file and GitHub line link. */
 const NoteSourceSchema = z.object({
   type: z.literal('note'),
   repo: z.string(),
@@ -37,18 +45,22 @@ const NoteSourceSchema = z.object({
   /** Link to the exact lines on GitHub, pinned to the indexed commit (null if not on GitHub). */
   url: z.string().nullable(),
 });
+/** A result from a YouTube video: its URL, title and channel. */
 const VideoSourceSchema = z.object({
   type: z.literal('video'),
   url: z.string(),
   title: z.string().nullable(),
   channel: z.string().nullable(),
 });
+/** Where a result comes from: a note or a video (told apart by `type`). */
 export const SearchSourceSchema = z.discriminatedUnion('type', [
   NoteSourceSchema,
   VideoSourceSchema,
 ]);
+/** A note source or a video source. */
 export type SearchSource = z.infer<typeof SearchSourceSchema>;
 
+/** One search result (see the header example). */
 export const SearchResultSchema = z.object({
   chunkId: z.number().int(),
   headingPath: z.array(z.string()),
@@ -67,14 +79,17 @@ export const SearchResultSchema = z.object({
   /** The same content elsewhere, e.g. the JavaScript twin of a C++ solution. */
   alsoIn: z.array(z.object({ label: z.string(), url: z.string().nullable() })),
 });
+/** One search result. */
 export type SearchResult = z.infer<typeof SearchResultSchema>;
 
+/** The whole GET /search answer: the question, mode, time taken and results. */
 export const SearchResponseSchema = z.object({
   query: z.string(),
   mode: SearchModeSchema,
   tookMs: z.number().int().nonnegative(),
   results: z.array(SearchResultSchema),
 });
+/** The whole GET /search answer. */
 export type SearchResponse = z.infer<typeof SearchResponseSchema>;
 
 /** Dashboard numbers (GET /stats). */
@@ -85,4 +100,5 @@ export const IndexStatsSchema = z.object({
   videos: z.number().int().nonnegative(),
   lastSyncAt: z.iso.datetime({ offset: true }).nullable(),
 });
+/** Example: { repos: 8, documents: 367, noteChunks: 1933, videos: 130, lastSyncAt: "..." }. */
 export type IndexStats = z.infer<typeof IndexStatsSchema>;

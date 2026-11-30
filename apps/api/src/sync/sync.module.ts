@@ -10,6 +10,7 @@ import { SyncLock } from './sync-lock';
 import { SyncController } from './sync.controller';
 import { SyncService } from './sync.service';
 
+/** The sync feature; exports what the video lookup and the timer reuse. */
 @Module({
   controllers: [SyncController],
   providers: [SyncService, IndexRepository, SyncLock, GitClient, DocumentIndexer],

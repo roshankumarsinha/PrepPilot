@@ -14,10 +14,13 @@ import { DatabaseService } from '../database/database.service';
 import { EMBEDDING_PROVIDER, type EmbeddingProvider } from '../embeddings/embedding.provider';
 import { withTimeout } from './with-timeout';
 
+/** Each check gets at most this long, so /health always answers quickly. */
 export const PROBE_TIMEOUT_MS = 2_000;
 
+/** Runs the Postgres and Ollama checks and builds the /health answer. */
 @Injectable()
 export class HealthService {
+  /** Logs which check failed and why. */
   private readonly logger = new Logger(HealthService.name);
 
   constructor(
@@ -25,6 +28,7 @@ export class HealthService {
     @Inject(EMBEDDING_PROVIDER) private readonly embedder: EmbeddingProvider,
   ) {}
 
+  /** Runs both checks at the same time. Status is "ok" only if both are up. */
   async check(): Promise<HealthResponse> {
     const [db, ollama] = await Promise.all([
       this.probe('Database', () => this.database.ping()),
@@ -42,6 +46,7 @@ export class HealthService {
     };
   }
 
+  /** Runs one check with a time limit and measures how long it took. */
   private async probe(name: string, check: () => Promise<void>): Promise<DependencyHealth> {
     const startedAt = performance.now();
     const elapsed = () => Math.round(performance.now() - startedAt);

@@ -13,6 +13,7 @@
  */
 import TurndownService from 'turndown';
 
+/** The HTML -> markdown converter, configured for # headings, ``` code and - lists. */
 const turndown = new TurndownService({
   headingStyle: 'atx',
   codeBlockStyle: 'fenced',
@@ -26,8 +27,11 @@ turndown.escape = (text: string) => text;
 /** A block starts with an HTML tag, e.g. `<h1>`, `<ul>` or `  <b>`. */
 const HTML_BLOCK_START = /^\s*<\/?[a-zA-Z][\w-]*(\s[^>]*)?\/?>/;
 
+/** Matches a whole <pre>...</pre> block, so code examples can be kept verbatim. */
 const PRE_BLOCK = /<pre\b[^>]*>([\s\S]*?)<\/pre\s*>/gi;
+/** A unique word that temporarily stands in for the n-th <pre> block during conversion. */
 const placeholder = (i: number) => `PREPPILOTCODEBLOCK${i}X`;
+/** Finds those stand-in words again after conversion. */
 const PLACEHOLDER = /PREPPILOTCODEBLOCK(\d+)X/g;
 
 /**
@@ -59,6 +63,7 @@ export function htmlToMarkdown(source: string): string {
     .trim();
 }
 
+/** The inside of a <pre> block as a ``` code block, indentation and HTML kept. */
 function preToFencedCode(inner: string): string {
   const code = decodeEntities(inner.replace(/<\/?code\b[^>]*>/gi, ''));
   return `\`\`\`\n${dedent(code)}\n\`\`\``;
@@ -74,6 +79,7 @@ function dedent(text: string): string {
   return lines.map((l) => l.slice(shared)).join('\n');
 }
 
+/** The named HTML entities our notes use, e.g. &amp; -> &. */
 const ENTITIES: Record<string, string> = {
   amp: '&',
   lt: '<',
@@ -83,6 +89,7 @@ const ENTITIES: Record<string, string> = {
   nbsp: ' ',
 };
 
+/** Replaces &amp;, &lt;, &#39; and friends with the characters they stand for. */
 function decodeEntities(text: string): string {
   return text.replace(/&(#\d+|[a-z]+);/gi, (match, entity: string) => {
     if (entity.startsWith('#')) return String.fromCodePoint(Number(entity.slice(1)));

@@ -17,14 +17,21 @@ import { ENV } from '../config/config.module';
 import type { Env } from '../config/env';
 import { EVENTS_CHANNEL } from './event-publisher';
 
+/** Wait before reconnecting after the LISTEN connection drops. */
 const RECONNECT_DELAY_MS = 3_000;
 
+/** Holds the LISTEN connection and republishes events as an RxJS stream. */
 @Injectable()
 export class EventStreamService implements OnModuleInit, OnModuleDestroy {
+  /** Logs connection problems and malformed events. */
   private readonly logger = new Logger(EventStreamService.name);
+  /** Where received events are pushed; every open /events response subscribes to it. */
   private readonly subject = new Subject<AppEvent>();
+  /** The dedicated LISTEN connection, or null while reconnecting. */
   private client: Client | null = null;
+  /** Pending reconnect, so only one is ever scheduled at a time. */
   private reconnectTimer: NodeJS.Timeout | null = null;
+  /** Set when the app shuts down, so it stops reconnecting. */
   private stopped = false;
 
   constructor(@Inject(ENV) private readonly env: Env) {}
@@ -34,10 +41,12 @@ export class EventStreamService implements OnModuleInit, OnModuleDestroy {
     return this.subject.asObservable();
   }
 
+  /** Connects and starts listening when the app starts. */
   async onModuleInit(): Promise<void> {
     await this.connect();
   }
 
+  /** Stops listening, ends the stream and closes the connection when the app stops. */
   async onModuleDestroy(): Promise<void> {
     this.stopped = true;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
@@ -45,6 +54,7 @@ export class EventStreamService implements OnModuleInit, OnModuleDestroy {
     await this.client?.end().catch(() => undefined);
   }
 
+  /** Opens a connection, subscribes with LISTEN, and wires up notification and error handlers. */
   private async connect(): Promise<void> {
     const client = new Client({ connectionString: this.env.DATABASE_URL });
     client.on('notification', (message) => {
@@ -65,6 +75,7 @@ export class EventStreamService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /** Drops the broken connection and tries again in a few seconds. */
   private scheduleReconnect(): void {
     if (this.stopped || this.reconnectTimer) return;
     const old = this.client;
@@ -76,6 +87,7 @@ export class EventStreamService implements OnModuleInit, OnModuleDestroy {
     }, RECONNECT_DELAY_MS);
   }
 
+  /** Parses one notification and passes it on if it is a known event. */
   private handle(payload: string | undefined): void {
     if (!payload) return;
     try {

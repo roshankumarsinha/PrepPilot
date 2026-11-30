@@ -14,6 +14,7 @@ import { useRefreshIndexData } from '../api/queries';
 import { LiveEventsContext } from './live-events-context';
 import { applyEvent, initialSyncProgress } from './sync-progress';
 
+/** Opens the event stream once and shares connection state and sync progress with the app. */
 export function LiveEventsProvider({ children }: { children: ReactNode }) {
   const [connected, setConnected] = useState(false);
   const [sync, dispatch] = useReducer(applyEvent, initialSyncProgress);
@@ -46,6 +47,7 @@ export function LiveEventsProvider({ children }: { children: ReactNode }) {
   return <LiveEventsContext.Provider value={value}>{children}</LiveEventsContext.Provider>;
 }
 
+/** Parses JSON, or returns null for anything that is not valid JSON. */
 function safeJson(text: string): unknown {
   try {
     return JSON.parse(text);

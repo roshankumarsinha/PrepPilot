@@ -12,12 +12,15 @@ import { z } from 'zod';
 
 /** Whether a dependency answered its health probe. */
 export const DependencyStatusSchema = z.enum(['up', 'down']);
+/** up or down. */
 export type DependencyStatus = z.infer<typeof DependencyStatusSchema>;
 
 /** `ok` when every dependency is up, `degraded` when at least one is down. */
 export const HealthStatusSchema = z.enum(['ok', 'degraded']);
+/** ok or degraded. */
 export type HealthStatus = z.infer<typeof HealthStatusSchema>;
 
+/** The result of checking one dependency (Postgres or Ollama). */
 export const DependencyHealthSchema = z.object({
   status: DependencyStatusSchema,
   /** Round-trip time of the probe in milliseconds. */
@@ -25,6 +28,7 @@ export const DependencyHealthSchema = z.object({
   /** Why the probe failed; only present when `status` is `down`. */
   error: z.string().optional(),
 });
+/** Example: { status: "down", latencyMs: 2000, error: "connect ECONNREFUSED" }. */
 export type DependencyHealth = z.infer<typeof DependencyHealthSchema>;
 
 /** Body returned by `GET /health`, for both 200 and 503 responses. */
@@ -36,4 +40,5 @@ export const HealthResponseSchema = z.object({
   uptimeSeconds: z.number().nonnegative(),
   timestamp: z.iso.datetime(),
 });
+/** The /health answer (see the header example). */
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;

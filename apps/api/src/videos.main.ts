@@ -10,6 +10,7 @@ import { CliModule } from './cli.module';
 import { VideosRepository } from './videos/videos.repository';
 import { VideosService } from './videos/videos.service';
 
+/** Looks up new videos, prints the status counts, and exits. */
 async function main(): Promise<void> {
   const app = await NestFactory.createApplicationContext(CliModule);
   app.useLogger(['log', 'warn', 'error']);

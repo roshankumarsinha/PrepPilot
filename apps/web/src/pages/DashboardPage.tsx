@@ -14,6 +14,7 @@ import { StatCard } from '../components/StatCard';
 import { RunStatusBadge } from '../components/SyncProgressPanel';
 import { formatRelativeTime } from '../lib/format';
 
+/** The Dashboard page (see the header). */
 export function DashboardPage() {
   const stats = useStats();
   const repos = useRepos();

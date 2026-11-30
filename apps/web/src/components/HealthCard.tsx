@@ -12,14 +12,17 @@ import type { DependencyHealth, HealthResponse } from '@preppilot/shared';
 import { useHealth } from '../api/useHealth';
 import { formatDuration } from '../lib/format';
 
+/** Colour of a status dot: good (green), bad (red), neutral (grey, pulsing). */
 type Tone = 'good' | 'bad' | 'neutral';
 
+/** Tailwind classes for each dot colour. */
 const TONE_DOT: Record<Tone, string> = {
   good: 'bg-emerald-500',
   bad: 'bg-rose-500',
   neutral: 'bg-slate-400 animate-pulse',
 };
 
+/** The "System health" card: loading, healthy, degraded or unreachable, plus "Check again". */
 export function HealthCard() {
   const { data, error, isPending, isFetching, refetch } = useHealth();
 
@@ -61,6 +64,7 @@ export function HealthCard() {
   );
 }
 
+/** The rows shown once /health has answered. */
 function HealthDetails({ health }: { health: HealthResponse }) {
   return (
     <>
@@ -78,6 +82,7 @@ function HealthDetails({ health }: { health: HealthResponse }) {
   );
 }
 
+/** One dependency (Database, Ollama) as "Up - 3 ms" or "Down" with the reason. */
 function DependencyRow({ label, health }: { label: string; health: DependencyHealth }) {
   const up = health.status === 'up';
   return (
@@ -90,6 +95,7 @@ function DependencyRow({ label, health }: { label: string; health: DependencyHea
   );
 }
 
+/** One row: label, value, optional dot colour and error text. */
 interface StatusRowProps {
   label: string;
   value: string;
@@ -97,6 +103,7 @@ interface StatusRowProps {
   detail?: string;
 }
 
+/** Renders one label/value row of the card. */
 function StatusRow({ label, value, tone, detail }: StatusRowProps) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 text-sm">

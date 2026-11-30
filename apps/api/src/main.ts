@@ -12,6 +12,7 @@ import { AppModule } from './app.module';
 import { ENV } from './config/config.module';
 import type { Env } from './config/env';
 
+/** Creates the NestJS app, enables graceful shutdown and starts listening on PORT. */
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();

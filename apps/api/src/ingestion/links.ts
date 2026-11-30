@@ -15,8 +15,11 @@
 import { htmlToPlainText } from './html-to-markdown';
 import type { ExtractedLink, LinkKind } from './types';
 
+/** Matches <a href="url">label</a>. */
 const HTML_ANCHOR = /<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+/** Matches [label](https://url). */
 const MARKDOWN_LINK = /\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g;
+/** Matches a URL written as plain text. */
 const BARE_URL = /https?:\/\/[^\s<>"'`)\]]+/g;
 /** Stripped from the end of a bare URL: punctuation, and markdown bold/strike (`**url**`). */
 const TRAILING_PUNCTUATION = /[.,;:!?'"`*~]+$/;
@@ -24,6 +27,7 @@ const TRAILING_PUNCTUATION = /[.,;:!?'"`*~]+$/;
 /** Hosts that only appear in code samples, never as references worth keeping. */
 const IGNORED_HOSTS =
   /^(localhost|127\.0\.0\.1|0\.0\.0\.0|(.+\.)?example\.(com|org)|api\.example\.com)$/i;
+/** URLs ending like this point to a file (image, script), not a page. */
 const FILE_LIKE = /\.(png|jpe?g|gif|svg|webp|ico|css|js|mjs|json)$/i;
 
 /**
@@ -53,6 +57,10 @@ export function extractLinks(raw: string): ExtractedLink[] {
   return [...found.values()];
 }
 
+/**
+ * Decides the kind of a link from its address.
+ * Example: youtu.be/x -> youtube; chatgpt.com/share/x -> chatgpt; site.dev/a.png -> other.
+ */
 export function classifyLink(url: string): LinkKind {
   const { hostname, pathname } = new URL(url);
   const host = hostname.replace(/^www\./, '').toLowerCase();
@@ -66,6 +74,7 @@ export function classifyLink(url: string): LinkKind {
   return 'article';
 }
 
+/** Cleans a found URL (trailing punctuation, bold markers) or returns null if it should be ignored. */
 function normaliseUrl(raw: string): string | null {
   const trimmed = raw.trim().replace(TRAILING_PUNCTUATION, '');
   let url: URL;

@@ -12,12 +12,14 @@ import type { SearchKind } from '@preppilot/shared';
 import { sql, type SQL } from 'drizzle-orm';
 import { DatabaseService } from '../database/database.service';
 
+/** Narrowing applied to both searches: repo names, notes or videos, and a path prefix. */
 export interface SearchFilters {
   repos: string[];
   kind: SearchKind;
   pathPrefix?: string;
 }
 
+/** Everything known about one matched chunk, ready to become a search result. */
 export interface ChunkDetails {
   id: number;
   headingPath: string[];
@@ -46,6 +48,7 @@ const HNSW_EF_SEARCH = 100;
 const HEADLINE_OPTIONS =
   'StartSel=\u0001, StopSel=\u0002, MaxWords=35, MinWords=15, MaxFragments=2, FragmentDelimiter=" … "';
 
+/** Runs the search SQL (see the header). */
 @Injectable()
 export class SearchRepository {
   constructor(private readonly database: DatabaseService) {}
@@ -156,6 +159,7 @@ export class SearchRepository {
     );
   }
 
+  /** The WHERE conditions for the filters, e.g. `r.name in ('DSA') and d.path like 'Graph/%'`. */
   private filterSql(filters: SearchFilters): SQL {
     const conditions: SQL[] = [sql`true`];
     if (filters.kind === 'notes') conditions.push(sql`d.repo_id is not null`);

@@ -9,10 +9,14 @@
  */
 import { z } from 'zod';
 
+/** What started a sync: manual (web/API), schedule (timer) or cli (`pnpm sync`). */
 export const SyncTriggerSchema = z.enum(['manual', 'schedule', 'cli']);
+/** manual, schedule or cli. */
 export type SyncTrigger = z.infer<typeof SyncTriggerSchema>;
 
+/** running, then success or failed. */
 export const SyncStatusSchema = z.enum(['running', 'success', 'failed']);
+/** running, success or failed. */
 export type SyncStatus = z.infer<typeof SyncStatusSchema>;
 
 /** One sync of one repo: a row of the sync log. */
@@ -33,6 +37,7 @@ export const SyncRunSchema = z.object({
   finishedAt: z.iso.datetime({ offset: true }).nullable(),
   durationMs: z.number().int().nonnegative().nullable(),
 });
+/** One row of the sync log. */
 export type SyncRun = z.infer<typeof SyncRunSchema>;
 
 /** A notes repo and the state of its index. */
@@ -47,6 +52,7 @@ export const RepoSummarySchema = z.object({
   documentCount: z.number().int().nonnegative(),
   chunkCount: z.number().int().nonnegative(),
 });
+/** One repo with the state of its index. */
 export type RepoSummary = z.infer<typeof RepoSummarySchema>;
 
 /** Response of `POST /sync` and `POST /sync/:repo`: the sync runs in the background. */
@@ -54,4 +60,5 @@ export const SyncStartedSchema = z.object({
   started: z.literal(true),
   repos: z.array(z.string()),
 });
+/** Example: { started: true, repos: ["DSA"] }. */
 export type SyncStarted = z.infer<typeof SyncStartedSchema>;

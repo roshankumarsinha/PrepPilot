@@ -13,6 +13,10 @@ import { config as loadDotenv } from 'dotenv';
 import { z } from 'zod';
 import { findProjectRoot } from '../common/project-root';
 
+/**
+ * Every setting the app reads from .env, with its type and default.
+ * Example: PORT="4000" becomes the number 4000; a missing PORT becomes 3000.
+ */
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
@@ -30,6 +34,7 @@ const EnvSchema = z.object({
   SYNC_CRON: z.string().min(1).default('*/15 * * * *'),
 });
 
+/** The validated settings, with paths already made absolute. Inject it with `@Inject(ENV)`. */
 export type Env = z.infer<typeof EnvSchema>;
 
 /**

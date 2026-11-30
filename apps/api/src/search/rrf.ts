@@ -15,6 +15,7 @@
 /** The usual constant from the original RRF paper; it dampens the gap between rank 1 and 2. */
 export const RRF_K = 60;
 
+/** One merged result: its id, fused score, and which lists contained it. */
 export interface Fused<Source extends string> {
   id: number;
   score: number;
@@ -22,6 +23,7 @@ export interface Fused<Source extends string> {
   sources: Source[];
 }
 
+/** Merges ranked lists of ids into one list, best first (see the header for the formula). */
 export function reciprocalRankFusion<Source extends string>(
   lists: { source: Source; ids: number[] }[],
   k = RRF_K,

@@ -34,6 +34,7 @@ async function main(): Promise<void> {
   }
 }
 
+/** Prints one row per repo: status, mode, commits and counts. */
 function printTable(results: RepoSyncResult[]): void {
   console.table(
     results.map((r) => ({

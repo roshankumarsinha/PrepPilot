@@ -22,17 +22,20 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useRepos, useSearch } from '../api/queries';
 import { SearchResultCard } from '../components/SearchResultCard';
 
+/** The three search modes, with the hint shown when hovering each button. */
 const MODES: { value: SearchMode; label: string; hint: string }[] = [
   { value: 'hybrid', label: 'Hybrid', hint: 'Meaning and exact words' },
   { value: 'vector', label: 'Vector', hint: 'Meaning only' },
   { value: 'keyword', label: 'Keyword', hint: 'Exact words only' },
 ];
+/** What to search in: everything, only notes, or only videos. */
 const KINDS: { value: SearchKind; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'notes', label: 'Notes' },
   { value: 'videos', label: 'Videos' },
 ];
 
+/** The Search page: reads the search from the URL and writes changes back to it. */
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
@@ -137,6 +140,7 @@ export function SearchPage() {
   );
 }
 
+/** Results area: a hint, an error, loading placeholders, "nothing found", or the result cards. */
 function Results({ q, search }: { q: string; search: ReturnType<typeof useSearch> }) {
   if (q === '') {
     return (
