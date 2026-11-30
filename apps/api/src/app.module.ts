@@ -11,7 +11,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { EmbeddingsModule } from './embeddings/embeddings.module';
+import { EventsModule, EventsStreamModule } from './events/events.module';
 import { HealthModule } from './health/health.module';
+import { SearchModule } from './search/search.module';
 import { VideosModule } from './videos/videos.module';
 import { SyncSchedulerModule } from './sync/sync-scheduler.module';
 import { SyncModule } from './sync/sync.module';
@@ -21,9 +23,12 @@ import { SyncModule } from './sync/sync.module';
     ConfigModule,
     DatabaseModule,
     EmbeddingsModule,
+    EventsModule,
+    EventsStreamModule,
     HealthModule,
     SyncModule,
     VideosModule,
+    SearchModule,
     SyncSchedulerModule,
   ],
 })

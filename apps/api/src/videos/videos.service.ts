@@ -15,6 +15,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { VideoStatus } from '@preppilot/shared';
 import { processVideo } from '../ingestion/parse-document';
 import { DocumentIndexer } from '../sync/document-indexer';
+import { EventPublisher } from '../events/event-publisher';
 import { SyncLock } from '../sync/sync-lock';
 import { SyncBusyError } from '../sync/sync.types';
 import { VideosRepository } from './videos.repository';
@@ -38,6 +39,7 @@ export class VideosService {
     private readonly youtube: YouTubeClient,
     private readonly indexer: DocumentIndexer,
     private readonly lock: SyncLock,
+    private readonly events: EventPublisher,
   ) {}
 
   /** Looks up due videos and waits for the result. `limit` caps how many are looked up. */
@@ -89,6 +91,12 @@ export class VideosService {
 
     summary.durationMs = Date.now() - startedAt;
     if (summary.checked > 0) {
+      await this.events.publish({
+        type: 'videos.finished',
+        checked: summary.checked,
+        fetched: summary.results.fetched ?? 0,
+        chunksEmbedded: summary.chunksEmbedded,
+      });
       const results = Object.entries(summary.results)
         .map(([status, count]) => `${count} ${status}`)
         .join(', ');

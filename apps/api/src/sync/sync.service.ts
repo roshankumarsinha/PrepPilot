@@ -17,6 +17,9 @@
  *
  * Called by: `pnpm sync` (sync.main.ts), POST /sync (sync.controller.ts) and the
  * 15-minute timer (sync.scheduler.ts).
+ *
+ * While it runs, it announces its progress (sync.started, sync.repo.progress, ...) through
+ * EventPublisher, so the Repos & Sync page can show it live.
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -29,6 +32,7 @@ import { isSupportedFile, processDocument } from '../ingestion/parse-document';
 import { createFileMatcher, type FileMatcher } from '../repos-config/file-matcher';
 import { loadReposConfig, repoConfigHash } from '../repos-config/repos-config.loader';
 import type { RepoConfig } from '../repos-config/repos-config.schema';
+import { EventPublisher } from '../events/event-publisher';
 import { DocumentIndexer } from './document-indexer';
 import { IndexRepository, type RunCounts, type StoredDocument } from './index.repository';
 import { SyncLock, type HeldLock } from './sync-lock';
@@ -51,6 +55,9 @@ interface WorkList {
  * works out which files changed since the last indexed commit, and re-chunks only those,
  * embedding only chunks whose text is new.
  */
+/** Minimum gap between two progress events for the same repo. */
+const PROGRESS_EVERY_MS = 300;
+
 @Injectable()
 export class SyncService {
   private readonly logger = new Logger(SyncService.name);
@@ -61,6 +68,7 @@ export class SyncService {
     private readonly index: IndexRepository,
     private readonly lock: SyncLock,
     private readonly indexer: DocumentIndexer,
+    private readonly events: EventPublisher,
   ) {}
 
   /** Runs a sync and waits for it. Used by the CLI, the scheduler and tests. */
@@ -105,14 +113,26 @@ export class SyncService {
           this.logger.log(`Removed repos no longer in repos.yaml: ${removed.join(', ')}`);
       }
       const rows = await this.index.upsertRepos(configs);
+      await this.events.publish({
+        type: 'sync.started',
+        trigger: options.trigger,
+        repos: configs.map((c) => c.name),
+      });
       const results: RepoSyncResult[] = [];
       for (const config of configs) {
         const row = rows.get(config.name);
         if (!row) throw new Error(`Repo row missing for ${config.name}`);
+        await this.events.publish({ type: 'sync.repo.started', repo: config.name });
         const result = await this.syncRepo(config, row, options);
         this.logResult(result);
+        await this.publishFinished(result);
         results.push(result);
       }
+      await this.events.publish({
+        type: 'sync.finished',
+        repos: results.length,
+        failed: results.filter((r) => r.status === 'failed').length,
+      });
       return results;
     } finally {
       await held.release();
@@ -144,6 +164,12 @@ export class SyncService {
 
       const work = await this.buildWorkList({ dir, row, toSha, configHash, matcher, stored });
       mode = work.mode;
+      const progress = this.progressReporter(
+        config.name,
+        work.mode,
+        work.process.length + work.remove.length,
+      );
+      await progress.report();
 
       // New and changed files first: a moved file's old chunks must still exist so their
       // embeddings can be reused before the old document is deleted.
@@ -156,12 +182,15 @@ export class SyncService {
           stored: stored.get(path),
           counts,
         });
+        await progress.fileDone();
       }
       for (const path of work.remove) {
         const document = stored.get(path);
-        if (!document) continue;
-        counts.chunksRemoved += await this.index.deleteDocument(document.id);
-        counts.filesChanged += 1;
+        if (document) {
+          counts.chunksRemoved += await this.index.deleteDocument(document.id);
+          counts.filesChanged += 1;
+        }
+        await progress.fileDone();
       }
 
       await this.index.markIndexed(row.id, toSha, configHash);
@@ -263,6 +292,41 @@ export class SyncService {
     counts.chunksAdded += changes.chunksAdded;
     counts.chunksRemoved += changes.chunksRemoved;
     counts.chunksEmbedded += changes.chunksEmbedded;
+  }
+
+  /**
+   * Publishes "done / total files" while a repo syncs, at most every 300 ms (a full sync of
+   * DSA touches 319 files; the browser does not need 319 updates) plus the final count.
+   */
+  private progressReporter(repo: string, mode: RepoSyncResult['mode'], total: number) {
+    let done = 0;
+    let lastSentAt = 0;
+    const report = async () => {
+      lastSentAt = Date.now();
+      await this.events.publish({ type: 'sync.repo.progress', repo, mode, done, total });
+    };
+    return {
+      report,
+      fileDone: async () => {
+        done += 1;
+        if (done === total || Date.now() - lastSentAt >= PROGRESS_EVERY_MS) await report();
+      },
+    };
+  }
+
+  private async publishFinished(r: RepoSyncResult): Promise<void> {
+    await this.events.publish({
+      type: 'sync.repo.finished',
+      repo: r.repo,
+      status: r.status,
+      mode: r.mode,
+      filesChanged: r.filesChanged,
+      chunksAdded: r.chunksAdded,
+      chunksRemoved: r.chunksRemoved,
+      chunksEmbedded: r.chunksEmbedded,
+      durationMs: r.durationMs,
+      error: r.error ?? null,
+    });
   }
 
   private logResult(r: RepoSyncResult): void {
