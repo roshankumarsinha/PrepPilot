@@ -53,6 +53,7 @@ export function chunkDocument(doc: ParsedDocument): ChunkDraft[] {
   return drafts.map((draft, ordinal) => ({ ...draft, ordinal }));
 }
 
+/** Step 1: turns sections into units, merging any section under 300 characters into the one before it when related. */
 function mergeSmallSections(doc: ParsedDocument): Unit[] {
   const units: Unit[] = [];
   for (const section of doc.sections) {
@@ -78,6 +79,10 @@ function mergeSmallSections(doc: ParsedDocument): Unit[] {
   return units;
 }
 
+/**
+ * Whether `current` sits directly under `previous`, or beside it under the same parent.
+ * Example: [Q1] then [Q1, Expected Output] -> true; [Q1, A] then [Q2] -> false.
+ */
 function isParentOrSibling(previous: string[], current: string[]): boolean {
   const parent = current.slice(0, -1);
   const startsWith = (path: string[], prefix: string[]) => prefix.every((p, i) => path[i] === p);
@@ -89,11 +94,14 @@ function isParentOrSibling(previous: string[], current: string[]): boolean {
   );
 }
 
+/** Step 2: cuts a unit longer than the size cap into pieces, each starting with the unit's heading. */
 function splitUnit(doc: ParsedDocument, unit: Unit): SourceLine[][] {
   if (doc.render(unit.lines).length <= doc.maxChars) return [unit.lines];
 
   const body = unit.lines.slice(unit.headingLines.length);
+  // Finished pieces, each one future chunk.
   const pieces: SourceLine[][] = [];
+  // The piece being filled; every piece starts with the unit's heading lines.
   let current: SourceLine[] = [...unit.headingLines];
 
   for (const block of toBlocks(doc, body)) {
@@ -134,6 +142,7 @@ function toBlocks(doc: ParsedDocument, lines: SourceLine[]): SourceLine[][] {
   return blocks;
 }
 
+/** The last few lines (up to 200 characters) of a piece, repeated at the start of the next one. */
 function overlapTail(doc: ParsedDocument, lines: SourceLine[]): SourceLine[] {
   const tail: SourceLine[] = [];
   for (const line of [...lines].reverse()) {
@@ -143,6 +152,10 @@ function overlapTail(doc: ParsedDocument, lines: SourceLine[]): SourceLine[] {
   return tail;
 }
 
+/**
+ * Turns one piece of lines into a chunk draft: rendered text, hash, links, embedding text.
+ * Returns null for pieces with nothing under the heading.
+ */
 function buildDraft(
   doc: ParsedDocument,
   headingPath: string[],

@@ -16,21 +16,27 @@ import { z } from 'zod';
 
 /** Injection token for `fetch`, so tests can answer requests without a network. */
 export const HTTP_FETCH = Symbol('HTTP_FETCH');
+/** The `fetch` function type, so a fake can be injected in tests. */
 export type HttpFetch = typeof fetch;
 
 /** Honest name sent to YouTube. */
 export const USER_AGENT = 'Mozilla/5.0 (compatible; PrepPilot/0.1; personal notes indexer)';
+/** Longest one oEmbed request may take. */
 const TIMEOUT_MS = 10_000;
+/** The parts of YouTube's oEmbed answer we use. */
 const OEmbedSchema = z.object({ title: z.string(), author_name: z.string().optional() });
 
+/** The outcome of asking YouTube about one URL. */
 export type VideoLookup =
   | { status: 'fetched'; title: string; channel: string | null }
   | { status: 'gone' | 'failed'; detail: string };
 
+/** Talks to the oEmbed endpoint (see the header). */
 @Injectable()
 export class YouTubeClient {
   constructor(@Inject(HTTP_FETCH) private readonly http: HttpFetch) {}
 
+  /** Asks YouTube about one URL. Never throws; problems come back as gone or failed. */
   async lookup(url: string): Promise<VideoLookup> {
     const endpoint = `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`;
     let response: Response;

@@ -20,7 +20,9 @@ import { promisify } from 'node:util';
 import { Injectable } from '@nestjs/common';
 import { parseNameStatus, type FileChange } from './name-status';
 
+/** Runs a program and waits for it; `execFile` never goes through a shell, so paths cannot inject commands. */
 const run = promisify(execFile);
+/** Longest any git command may run (a first clone of a big repo can take a while). */
 const GIT_TIMEOUT_MS = 5 * 60_000;
 
 /** Thin wrapper around the git CLI for the read-only clones in `data/repos`. */
@@ -49,6 +51,7 @@ export class GitClient {
     return this.headSha(dir);
   }
 
+  /** The commit currently checked out, e.g. "09e9825...". */
   async headSha(dir: string): Promise<string> {
     return (await this.git(dir, ['rev-parse', 'HEAD'])).trim();
   }
@@ -75,6 +78,7 @@ export class GitClient {
     return parseNameStatus(output);
   }
 
+  /** Runs one git command (in `dir` when given) and returns what it printed. */
   private async git(dir: string | null, args: string[]): Promise<string> {
     const fullArgs = dir === null ? args : ['-C', dir, ...args];
     try {

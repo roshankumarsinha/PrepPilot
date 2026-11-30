@@ -13,6 +13,7 @@ import { EventsModule } from './events/events.module';
 import { SyncModule } from './sync/sync.module';
 import { VideosModule } from './videos/videos.module';
 
+/** The command-line app: the same features as the server minus HTTP, the event stream and the timer. */
 @Module({
   imports: [ConfigModule, DatabaseModule, EmbeddingsModule, EventsModule, SyncModule, VideosModule],
 })

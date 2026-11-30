@@ -23,11 +23,13 @@ import { SyncBusyError } from '../sync/sync.types';
 import { VideosRepository } from './videos.repository';
 import { VideosService } from './videos.service';
 
+/** Query string of GET /videos: optional status, limit (1-1000, default 200). */
 const ListQuerySchema = z.object({
   status: VideoStatusSchema.optional(),
   limit: z.coerce.number().int().min(1).max(1000).default(200),
 });
 
+/** Serves GET /videos and POST /videos/fetch. */
 @Controller('videos')
 export class VideosController {
   constructor(
@@ -35,6 +37,7 @@ export class VideosController {
     private readonly repository: VideosRepository,
   ) {}
 
+  /** Videos with their title and the notes linking them; ?status=gone gives the dead-link report. */
   @Get()
   list(@Query() query: Record<string, unknown>): Promise<VideoSummary[]> {
     const parsed = ListQuerySchema.safeParse(query);
@@ -42,6 +45,7 @@ export class VideosController {
     return this.repository.list(parsed.data);
   }
 
+  /** Starts looking up new videos in the background (409 while a sync runs). */
   @Post('fetch')
   @HttpCode(HttpStatus.ACCEPTED)
   async fetch(): Promise<{ started: true }> {

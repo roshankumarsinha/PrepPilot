@@ -13,6 +13,7 @@ import { HTTP_FETCH, YouTubeClient, type HttpFetch } from './youtube.client';
 /** Calls the global fetch at request time (so tests can replace it). */
 const globalFetch: HttpFetch = (input, init) => fetch(input, init);
 
+/** The YouTube video feature (see the header). */
 @Module({
   imports: [SyncModule],
   controllers: [VideosController],

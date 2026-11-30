@@ -12,6 +12,7 @@ import { defineConfig } from 'drizzle-kit';
 
 loadDotenv({ path: resolve(__dirname, '../../.env'), quiet: true });
 
+/** The database migrations run against; read from the repo-root .env (DATABASE_URL). */
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is not set (copy .env.example to .env)');
 

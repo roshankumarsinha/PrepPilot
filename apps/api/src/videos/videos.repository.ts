@@ -14,6 +14,7 @@ import type { StoredDocument } from '../sync/index.repository';
 /** A failed lookup is retried on later runs, up to this many attempts in total. */
 export const MAX_ATTEMPTS = 3;
 
+/** Video SQL (see the header). */
 @Injectable()
 export class VideosRepository {
   constructor(private readonly database: DatabaseService) {}
@@ -60,6 +61,7 @@ export class VideosRepository {
     return limit === undefined ? query : query.limit(limit);
   }
 
+  /** The video's stored document (its single chunk), if it was fetched before. */
   async documentFor(videoId: number): Promise<StoredDocument | undefined> {
     const [row] = await this.db
       .select({ id: documents.id, contentHash: documents.contentHash })
@@ -68,6 +70,7 @@ export class VideosRepository {
     return row;
   }
 
+  /** Records the title and channel YouTube returned. */
   async markFetched(id: number, title: string, channel: string | null): Promise<void> {
     await this.db
       .update(videos)
@@ -75,6 +78,7 @@ export class VideosRepository {
       .where(eq(videos.id, id));
   }
 
+  /** Records why a lookup failed and counts the attempt. */
   async markNotFetched(id: number, status: 'gone' | 'failed', detail: string): Promise<void> {
     await this.db
       .update(videos)
@@ -82,6 +86,7 @@ export class VideosRepository {
       .where(eq(videos.id, id));
   }
 
+  /** How many videos are in each status, e.g. fetched: 130 (printed by `pnpm videos`). */
   async countByStatus(): Promise<{ status: VideoStatus; count: number }[]> {
     return this.db
       .select({ status: videos.status, count: sql<number>`count(*)::int` })

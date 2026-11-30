@@ -22,6 +22,7 @@ import { RunStatusBadge, SyncProgressPanel } from '../components/SyncProgressPan
 import { formatRelativeTime, githubRepoUrl, shortSha } from '../lib/format';
 import { useLiveEvents } from '../live/live-events-context';
 
+/** The Repos & Sync page (see the header). */
 export function ReposPage() {
   const repos = useRepos();
   const runs = useSyncRuns(20);

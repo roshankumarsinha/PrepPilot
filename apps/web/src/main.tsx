@@ -14,9 +14,11 @@ import { LiveEventsProvider } from './live/LiveEventsProvider';
 import { router } from './router';
 import './index.css';
 
+/** The <div id="root"> in index.html that React renders into. */
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element in index.html');
 
+/** Shared API data cache; data counts as fresh for 10 s before being re-fetched. */
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000 } } });
 
 createRoot(rootElement).render(

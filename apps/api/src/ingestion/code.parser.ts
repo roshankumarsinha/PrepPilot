@@ -12,13 +12,16 @@
 import { toSourceLines } from './markdown.parser';
 import type { ParsedDocument, SourceLine } from './types';
 
+/** Size cap for code chunks; higher than for prose because code is wordier. */
 export const CODE_MAX_CHARS = 2_500;
 
+/** File extension -> code-block language and the label shown in titles, e.g. cpp -> "C++". */
 const LANGUAGES: Record<string, { fence: string; label: string }> = {
   cpp: { fence: 'cpp', label: 'C++' },
   js: { fence: 'javascript', label: 'JavaScript' },
 };
 
+/** What the code parser needs to know about a file besides its text. */
 export interface CodeFileInfo {
   /** File extension without the dot, e.g. `cpp`. */
   extension: string;
@@ -55,6 +58,7 @@ export function parseCode(text: string, info: CodeFileInfo): ParsedDocument {
   };
 }
 
+/** Where a long file may be split: an unindented line right after a blank line. */
 function topLevelBlockStarts(lines: SourceLine[]): number[] {
   const starts: number[] = [];
   lines.forEach((line, i) => {

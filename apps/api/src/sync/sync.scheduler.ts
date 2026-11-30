@@ -19,6 +19,7 @@ import { VideosService } from '../videos/videos.service';
 import { SyncService } from './sync.service';
 import { SyncBusyError } from './sync.types';
 
+/** Name of the timer in Nest's scheduler registry. */
 const JOB_NAME = 'sync-repos';
 /** At most this many videos are looked up per timer tick, so one tick never takes too long. */
 const VIDEOS_PER_TICK = 50;
@@ -26,6 +27,7 @@ const VIDEOS_PER_TICK = 50;
 /** Runs the sync on the `SYNC_CRON` schedule (every 15 minutes by default). */
 @Injectable()
 export class SyncScheduler implements OnApplicationBootstrap {
+  /** Logs the schedule and skipped or failed ticks. */
   private readonly logger = new Logger(SyncScheduler.name);
 
   constructor(
@@ -35,6 +37,7 @@ export class SyncScheduler implements OnApplicationBootstrap {
     private readonly registry: SchedulerRegistry,
   ) {}
 
+  /** Registers and starts the timer once the app has started (unless turned off in .env). */
   onApplicationBootstrap(): void {
     if (!this.env.SYNC_SCHEDULE_ENABLED) {
       this.logger.log('Scheduled sync is disabled (SYNC_SCHEDULE_ENABLED=false)');
@@ -46,6 +49,7 @@ export class SyncScheduler implements OnApplicationBootstrap {
     this.logger.log(`Scheduled sync: "${this.env.SYNC_CRON}"`);
   }
 
+  /** One timer firing: sync every repo, then look up new videos. Never throws. */
   async tick(): Promise<void> {
     try {
       await this.sync.runNow({ trigger: 'schedule' });

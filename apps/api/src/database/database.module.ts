@@ -7,6 +7,7 @@
 import { Global, Module } from '@nestjs/common';
 import { DatabaseService } from './database.service';
 
+/** Global, so every module can use DatabaseService without importing this module. */
 @Global()
 @Module({
   providers: [DatabaseService],

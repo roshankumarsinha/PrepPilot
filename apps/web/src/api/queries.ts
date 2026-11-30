@@ -16,6 +16,7 @@ import {
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getJson, postJson } from './client';
 
+/** Cache keys for TanStack Query; refreshing a key re-fetches that data on every page using it. */
 export const queryKeys = {
   stats: ['stats'] as const,
   repos: ['repos'] as const,
@@ -23,6 +24,7 @@ export const queryKeys = {
   search: (params: SearchParams) => ['search', params] as const,
 };
 
+/** Dashboard numbers (GET /stats). */
 export function useStats() {
   return useQuery({
     queryKey: queryKeys.stats,
@@ -30,6 +32,7 @@ export function useStats() {
   });
 }
 
+/** Every repo with its indexed commit and counts (GET /repos). */
 export function useRepos() {
   return useQuery({
     queryKey: queryKeys.repos,
@@ -37,6 +40,7 @@ export function useRepos() {
   });
 }
 
+/** The last `limit` rows of the sync log (GET /sync/runs). */
 export function useSyncRuns(limit = 20) {
   return useQuery({
     queryKey: [...queryKeys.syncRuns, limit],
@@ -52,6 +56,7 @@ export function useStartSync() {
   });
 }
 
+/** Everything that defines one search; also its cache key. */
 export interface SearchParams {
   q: string;
   mode: SearchMode;
@@ -59,6 +64,7 @@ export interface SearchParams {
   repo: string | null;
 }
 
+/** Runs a search whenever the question or a filter changes (nothing for an empty question). */
 export function useSearch(params: SearchParams) {
   return useQuery({
     queryKey: queryKeys.search(params),

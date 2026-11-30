@@ -21,6 +21,7 @@ import { SyncBusyError } from '../sync/sync.types';
 import { VideosRepository } from './videos.repository';
 import { YouTubeClient } from './youtube.client';
 
+/** What one run did; logged and announced as a live event. */
 export interface VideosRunSummary {
   /** Videos looked up in this run. */
   checked: number;
@@ -30,8 +31,10 @@ export interface VideosRunSummary {
   durationMs: number;
 }
 
+/** Looks up video titles (see the header). */
 @Injectable()
 export class VideosService {
+  /** Logs one summary line per run. */
   private readonly logger = new Logger(VideosService.name);
 
   constructor(
@@ -64,6 +67,7 @@ export class VideosService {
       .finally(() => void held.release());
   }
 
+  /** The run itself: reconcile, look up each due video, store its chunk, record the status. */
   private async fetchDue(limit?: number): Promise<VideosRunSummary> {
     const startedAt = Date.now();
     const { added, removed } = await this.videos.reconcile();

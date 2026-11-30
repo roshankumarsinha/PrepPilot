@@ -19,10 +19,12 @@ import { SearchQuerySchema, type SearchResponse } from '@preppilot/shared';
 import { z } from 'zod';
 import { EmbeddingUnavailableError, SearchService } from './search.service';
 
+/** Serves GET /search. */
 @Controller('search')
 export class SearchController {
   constructor(private readonly search: SearchService) {}
 
+  /** Validates the query string, runs the search, and turns "Ollama is down" into a 503. */
   @Get()
   async find(@Query() raw: Record<string, unknown>): Promise<SearchResponse> {
     const parsed = SearchQuerySchema.safeParse({ ...raw, repos: toList(raw.repo) });

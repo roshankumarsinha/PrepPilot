@@ -29,11 +29,13 @@ import { IndexRepository } from './index.repository';
 import { SyncService } from './sync.service';
 import { SyncBusyError, UnknownRepoError } from './sync.types';
 
+/** Query string of GET /sync/runs: limit (1-200, default 50) and optional repo. */
 const RunsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
   repo: z.string().min(1).optional(),
 });
 
+/** Serves /sync, /sync/:repo, /sync/runs, /repos and /stats. */
 @Controller()
 export class SyncController {
   constructor(
@@ -63,6 +65,7 @@ export class SyncController {
     return this.index.listRuns(parsed.data);
   }
 
+  /** GET /repos: every repo with its indexed commit and counts. */
   @Get('repos')
   repos(): Promise<RepoSummary[]> {
     return this.index.listRepos();
@@ -74,6 +77,7 @@ export class SyncController {
     return this.index.stats();
   }
 
+  /** Starts a sync and turns "busy" into 409 and "unknown repo" into 404. */
   private async startSync(repo?: string): Promise<string[]> {
     try {
       return await this.sync.start({ trigger: 'manual', repo });

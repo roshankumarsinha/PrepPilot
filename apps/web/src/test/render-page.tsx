@@ -10,6 +10,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { LiveEventsProvider } from '../live/LiveEventsProvider';
 import { routes } from '../router';
 
+/** Renders the app at `url` and returns the testing-library view plus the router. */
 export function renderPage(url: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createMemoryRouter(routes, { initialEntries: [url] });

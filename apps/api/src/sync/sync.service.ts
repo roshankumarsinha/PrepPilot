@@ -58,8 +58,10 @@ interface WorkList {
 /** Minimum gap between two progress events for the same repo. */
 const PROGRESS_EVERY_MS = 300;
 
+/** Runs syncs (see the header for the steps). */
 @Injectable()
 export class SyncService {
+  /** Logs one summary line per repo. */
   private readonly logger = new Logger(SyncService.name);
 
   constructor(
@@ -93,6 +95,7 @@ export class SyncService {
     return configs.map((c) => c.name);
   }
 
+  /** Loads repos.yaml and returns all repos, or just the one asked for (404 if unknown). */
   private async selectRepos(name?: string): Promise<RepoConfig[]> {
     const configs = await loadReposConfig(this.env.REPOS_CONFIG);
     if (name === undefined) return configs;
@@ -101,6 +104,7 @@ export class SyncService {
     return [match];
   }
 
+  /** Syncs the given repos one after another while holding the lock, publishing events as it goes. */
   private async runLocked(
     held: HeldLock,
     configs: RepoConfig[],
@@ -139,6 +143,10 @@ export class SyncService {
     }
   }
 
+  /**
+   * Syncs one repo: update the clone, work out what changed, index it, record the run.
+   * Never throws: a failure is recorded and returned as a failed result.
+   */
   private async syncRepo(
     config: RepoConfig,
     row: RepoRow,
@@ -146,16 +154,20 @@ export class SyncService {
   ): Promise<RepoSyncResult> {
     const startedAt = Date.now();
     const runId = await this.index.startRun(row.id, options.trigger, row.lastIndexedSha);
+    // Running totals for this repo, filled in file by file and saved in the sync log.
     const counts: RunCounts = {
       filesChanged: 0,
       chunksAdded: 0,
       chunksRemoved: 0,
       chunksEmbedded: 0,
     };
+    // The commit being indexed (known once the clone is updated) and how the work list was
+    // made; both are kept outside `try` so a failed run still records them.
     let toSha: string | null = null;
     let mode: RepoSyncResult['mode'] = 'unchanged';
 
     try {
+      // PrepPilot's own clone of the repo, e.g. data/repos/DSA.
       const dir = join(this.env.DATA_DIR, config.name);
       toSha = await this.git.syncMirror(config.url, config.branch, dir);
       const configHash = repoConfigHash(config);
@@ -268,6 +280,7 @@ export class SyncService {
     return { mode: 'incremental', process, remove };
   }
 
+  /** Reads, parses and saves one file, adding what changed to the run counts. */
   private async indexFile(input: {
     dir: string;
     path: string;
@@ -314,6 +327,7 @@ export class SyncService {
     };
   }
 
+  /** Announces the result of one repo sync (shown live on the Repos & Sync page). */
   private async publishFinished(r: RepoSyncResult): Promise<void> {
     await this.events.publish({
       type: 'sync.repo.finished',
@@ -329,6 +343,7 @@ export class SyncService {
     });
   }
 
+  /** Logs one line per repo, e.g. "DSA [incremental] ff6ec8b->a1b2c3d - 1 file changed - ...". */
   private logResult(r: RepoSyncResult): void {
     const range = `${r.fromSha?.slice(0, 7) ?? '(new)'}→${r.toSha?.slice(0, 7) ?? '?'}`;
     const files = `${r.filesChanged} ${r.filesChanged === 1 ? 'file' : 'files'} changed`;

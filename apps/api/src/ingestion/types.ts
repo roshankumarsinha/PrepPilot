@@ -12,6 +12,7 @@
  *   contentHash: "c41d..."   (fingerprint: same text gives the same hash)
  */
 export type DocumentKind = 'markdown' | 'text' | 'code';
+/** What a link points to, decided by classifyLink() in links.ts. */
 export type LinkKind = 'chatgpt' | 'youtube' | 'article' | 'other';
 
 /** One line of the source file; `n` is 1-based so it maps straight to a GitHub `#L<n>` anchor. */
@@ -44,6 +45,7 @@ export interface ParsedDocument {
   maxChars: number;
 }
 
+/** A link found in a chunk. Example: { url, kind: "youtube", label: "Timer Queue" }. */
 export interface ExtractedLink {
   url: string;
   kind: LinkKind;

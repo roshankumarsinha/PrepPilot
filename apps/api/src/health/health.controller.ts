@@ -13,6 +13,7 @@ import type { HealthResponse } from '@preppilot/shared';
 import type { Response } from 'express';
 import { HealthService } from './health.service';
 
+/** Serves GET /health. */
 @Controller('health')
 export class HealthController {
   constructor(private readonly health: HealthService) {}

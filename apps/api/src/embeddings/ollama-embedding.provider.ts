@@ -23,11 +23,16 @@ import type { Env } from '../config/env';
 import { EMBEDDING_DIMENSIONS } from '../database/schema';
 import type { EmbeddingProvider } from './embedding.provider';
 
+/** Texts per request to Ollama: fewer round trips than one by one, small enough to stay fast. */
 const BATCH_SIZE = 16;
+/** How long one embedding request may take before it is treated as failed. */
 const REQUEST_TIMEOUT_MS = 120_000;
+/** Total tries for a request that fails temporarily (1 try + 2 retries). */
 const MAX_ATTEMPTS = 3;
 
+/** Shape of Ollama's /api/embed answer: one vector per input text. */
 const EmbedResponseSchema = z.object({ embeddings: z.array(z.array(z.number())) });
+/** Shape of Ollama's /api/tags answer: the models that are pulled. */
 const TagsResponseSchema = z.object({ models: z.array(z.object({ name: z.string() })) });
 
 /** Thrown for errors that retrying will not fix (bad model name, wrong dimensions…). */
@@ -39,11 +44,17 @@ class PermanentEmbeddingError extends Error {}
  */
 @Injectable()
 export class OllamaEmbeddingProvider implements EmbeddingProvider {
+  /** Logs retries. */
   private readonly logger = new Logger(OllamaEmbeddingProvider.name);
+  /** The Ollama model name, e.g. "nomic-embed-text". Stored on every chunk. */
   readonly model: string;
+  /** Numbers per vector; must match the vector(768) column. */
   readonly dimensions = EMBEDDING_DIMENSIONS;
+  /** Hybrid search ignores vector matches below this (0.6 for nomic, measured; 0 otherwise). */
   readonly minUsefulSimilarity: number;
+  /** Where Ollama listens, without a trailing slash, e.g. http://localhost:11434. */
   private readonly baseUrl: string;
+  /** nomic models expect "search_document: " / "search_query: " in front of the text. */
   private readonly usesNomicPrefixes: boolean;
 
   constructor(@Inject(ENV) env: Env) {
@@ -55,6 +66,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     this.minUsefulSimilarity = this.usesNomicPrefixes ? 0.6 : 0;
   }
 
+  /** Embeds note chunks, 16 at a time, and returns the vectors in the same order. */
   async embedDocuments(texts: string[]): Promise<number[][]> {
     const prefix = this.usesNomicPrefixes ? 'search_document: ' : '';
     const vectors: number[][] = [];
@@ -65,6 +77,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     return vectors;
   }
 
+  /** Embeds one search question (with the query prefix for nomic). */
   async embedQuery(text: string): Promise<number[]> {
     const prefix = this.usesNomicPrefixes ? 'search_query: ' : '';
     const [vector] = await this.embedWithRetry([prefix + text]);
@@ -72,6 +85,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     return vector;
   }
 
+  /** For /health: is Ollama reachable and is the model pulled? Never throws. */
   async checkAvailability(): Promise<{ available: boolean; error?: string }> {
     try {
       const response = await fetch(`${this.baseUrl}/api/tags`, {
@@ -97,6 +111,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     }
   }
 
+  /** Calls embed(); on a temporary failure waits 0.5 s, then 1 s, and tries again. */
   private async embedWithRetry(input: string[]): Promise<number[][]> {
     for (let attempt = 1; ; attempt++) {
       try {
@@ -112,6 +127,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     }
   }
 
+  /** One request to Ollama, with every check on the answer (count and dimensions). */
   private async embed(input: string[]): Promise<number[][]> {
     let response: Response;
     try {
@@ -150,6 +166,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
   }
 }
 
+/** An error as one readable line, including its cause, e.g. "fetch failed (ECONNREFUSED)". */
 function describe(error: unknown): string {
   if (error instanceof Error) {
     const cause = error.cause instanceof Error ? ` (${error.cause.message})` : '';

@@ -38,9 +38,13 @@ export const EMBEDDING_DIMENSIONS = 768;
 /** Postgres full-text search vector (keyword search). Drizzle has no built-in type for it. */
 const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
+/** Which parser produced a document: markdown (.md), text (.txt) or code (.cpp, .js). */
 export const documentKind = pgEnum('document_kind', ['markdown', 'text', 'code']);
+/** What a link in a note points to; decides how (or whether) its content is fetched. */
 export const linkKind = pgEnum('link_kind', ['chatgpt', 'youtube', 'article', 'other']);
+/** What started a sync: the web app or API (manual), the 15-minute timer (schedule), or `pnpm sync` (cli). */
 export const syncTrigger = pgEnum('sync_trigger', ['manual', 'schedule', 'cli']);
+/** A sync run is running until it ends as success or failed. */
 export const syncStatus = pgEnum('sync_status', ['running', 'success', 'failed']);
 /**
  * What happened when we asked YouTube about a video:
@@ -193,8 +197,13 @@ export const syncRuns = pgTable(
   (t) => [index('sync_runs_repo_started_idx').on(t.repoId, t.startedAt)],
 );
 
+/** One row of `repos`, as Drizzle returns it. */
 export type RepoRow = typeof repos.$inferSelect;
+/** One row of `documents`, as Drizzle returns it. */
 export type DocumentRow = typeof documents.$inferSelect;
+/** One row of `chunks`, as Drizzle returns it. */
 export type ChunkRow = typeof chunks.$inferSelect;
+/** One row of `sync_runs`, as Drizzle returns it. */
 export type SyncRunRow = typeof syncRuns.$inferSelect;
+/** One row of `videos`, as Drizzle returns it. */
 export type VideoRow = typeof videos.$inferSelect;

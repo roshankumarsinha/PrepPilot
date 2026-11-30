@@ -16,8 +16,10 @@
 import { z } from 'zod';
 import { SyncTriggerSchema } from './sync.js';
 
+/** When an event happened (ISO date-time), stamped by the publisher. */
 const at = z.iso.datetime({ offset: true });
 
+/** Every event the API can send, told apart by its `type` field. */
 export const AppEventSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('sync.started'),
@@ -62,6 +64,7 @@ export const AppEventSchema = z.discriminatedUnion('type', [
     chunksEmbedded: z.number().int(),
   }),
 ]);
+/** One live event (see the example sequence in the header). */
 export type AppEvent = z.infer<typeof AppEventSchema>;
 
 /** An event before it is stamped with its time (`at` is added when it is published). */

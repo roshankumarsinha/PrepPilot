@@ -11,6 +11,7 @@
  */
 export type FileChangeStatus = 'added' | 'modified' | 'deleted';
 
+/** One changed file. Example: { status: "modified", path: "README.md" }. */
 export interface FileChange {
   status: FileChangeStatus;
   path: string;
@@ -43,6 +44,7 @@ export function parseNameStatus(output: string): FileChange[] {
   return changes;
 }
 
+/** Maps git's one-letter status to ours: A -> added, M/T -> modified, D -> deleted. */
 function toStatus(code: string): FileChangeStatus {
   switch (code) {
     case 'A':

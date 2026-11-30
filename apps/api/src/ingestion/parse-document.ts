@@ -19,6 +19,7 @@ import { PARSER_VERSION } from './parser-version';
 import { parseText } from './text.parser';
 import type { ChunkDraft, DocumentKind } from './types';
 
+/** Which parser handles which file extension. Anything else is not indexed. */
 const KIND_BY_EXTENSION: Record<string, DocumentKind> = {
   '.md': 'markdown',
   '.markdown': 'markdown',
@@ -27,6 +28,7 @@ const KIND_BY_EXTENSION: Record<string, DocumentKind> = {
   '.js': 'code',
 };
 
+/** One file to process. */
 export interface DocumentInput {
   repoName: string;
   /** Path relative to the repo root, with `/` separators. */
@@ -36,6 +38,7 @@ export interface DocumentInput {
   codePairs: string[];
 }
 
+/** One file after parsing: its kind, title, fingerprint and chunks. */
 export interface ProcessedDocument {
   kind: DocumentKind;
   title: string;
@@ -44,6 +47,7 @@ export interface ProcessedDocument {
   chunks: ChunkDraft[];
 }
 
+/** Whether the file type is indexed at all. Example: "a.md" -> true, "logo.png" -> false. */
 export function isSupportedFile(path: string): boolean {
   return extname(path).toLowerCase() in KIND_BY_EXTENSION;
 }
@@ -113,6 +117,7 @@ export function documentTitle(repoName: string, path: string): string {
   return humanizeFileName(name);
 }
 
+/** Which code-pair root (if any) a path is under, e.g. "JS-DSA-Questions". */
 function codePairOf(path: string, roots: string[]): string | undefined {
   return roots.find((root) => path.toLowerCase().startsWith(`${root.toLowerCase()}/`));
 }

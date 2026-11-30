@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { Snippet } from './Snippet';
 
+/** Renders one result (see the header for the layout). */
 export function SearchResultCard({ result }: { result: SearchResult }) {
   const { source } = result;
   const heading = result.headingPath;

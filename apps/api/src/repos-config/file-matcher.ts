@@ -10,6 +10,7 @@
  */
 import picomatch from 'picomatch';
 
+/** Answers "is this repo-relative path indexed?". */
 export type FileMatcher = (path: string) => boolean;
 
 /**

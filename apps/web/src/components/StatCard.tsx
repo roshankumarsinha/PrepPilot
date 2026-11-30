@@ -2,6 +2,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
+/** A card with a label, a big number, an optional hint and an icon. */
 export function StatCard({
   label,
   value,

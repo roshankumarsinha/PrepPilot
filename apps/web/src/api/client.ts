@@ -13,7 +13,9 @@ import type { z } from 'zod';
 /** All API calls go through Vite's proxy: /api/repos -> http://localhost:3000/repos */
 export const API_BASE = '/api';
 
+/** An API call that failed, with the reason in plain words and the HTTP status. */
 export class ApiError extends Error {
+  /** Shown in logs and stack traces as the error's type. */
   override readonly name = 'ApiError';
   constructor(
     message: string,
@@ -24,6 +26,7 @@ export class ApiError extends Error {
   }
 }
 
+/** GET an API path and check the answer. Example: getJson("/stats", IndexStatsSchema). */
 export async function getJson<T>(
   path: string,
   schema: z.ZodType<T>,
@@ -32,10 +35,12 @@ export async function getJson<T>(
   return request(path, schema, { signal });
 }
 
+/** POST to an API path (no body) and check the answer. Example: postJson("/sync", SyncStartedSchema). */
 export async function postJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
   return request(path, schema, { method: 'POST' });
 }
 
+/** Sends the request and turns every failure into an ApiError with a readable message. */
 async function request<T>(path: string, schema: z.ZodType<T>, init: RequestInit): Promise<T> {
   let response: Response;
   try {

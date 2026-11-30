@@ -14,10 +14,12 @@ import { z } from 'zod';
 /** Glob patterns, matched against paths relative to the repo root (case-insensitive). */
 const GlobList = z.array(z.string().trim().min(1));
 
+/** A repo name; it becomes a folder name in data/repos, so only safe characters are allowed. */
 const RepoName = z
   .string()
   .regex(/^[A-Za-z0-9._-]+$/, 'use letters, digits, ".", "_" or "-" (it becomes a folder name)');
 
+/** One entry under `repos:` in repos.yaml. */
 export const RepoConfigSchema = z.object({
   name: RepoName,
   url: z.string().min(1),
@@ -33,6 +35,7 @@ export const RepoConfigSchema = z.object({
   codePairs: z.array(z.string().min(1)).default([]),
 });
 
+/** The whole repos.yaml file: optional `defaults:` plus the list of repos. */
 export const ReposFileSchema = z
   .object({
     defaults: z
@@ -58,6 +61,7 @@ export const ReposFileSchema = z
     });
   });
 
+/** repos.yaml after validation, before defaults are applied. */
 export type ReposFile = z.infer<typeof ReposFileSchema>;
 
 /** A repo entry with defaults applied; what the sync works with. */

@@ -18,6 +18,7 @@ import { VideosModule } from './videos/videos.module';
 import { SyncSchedulerModule } from './sync/sync-scheduler.module';
 import { SyncModule } from './sync/sync.module';
 
+/** The HTTP server, assembled from every feature module listed in `imports`. */
 @Module({
   imports: [
     ConfigModule,

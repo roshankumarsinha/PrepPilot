@@ -11,6 +11,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { ReposPage } from './pages/ReposPage';
 import { SearchPage } from './pages/SearchPage';
 
+/** The URL -> page table, shared by the real app and the tests. */
 export const routes = [
   {
     element: <AppLayout />,
@@ -22,4 +23,5 @@ export const routes = [
   },
 ];
 
+/** The browser router used by the real app (tests use an in-memory one). */
 export const router = createBrowserRouter(routes);

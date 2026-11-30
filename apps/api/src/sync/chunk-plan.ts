@@ -11,12 +11,14 @@
  */
 import type { ChunkDraft } from '../ingestion/types';
 
+/** What the plan needs to know about a chunk already in the database. */
 export interface StoredChunk {
   id: number;
   contentHash: string;
   embedModel: string | null;
 }
 
+/** The decision for one file: which chunks to keep, insert and remove. */
 export interface ChunkPlan {
   /** Stored chunks whose text is unchanged; only their position and line numbers are updated. */
   keep: { id: number; draft: ChunkDraft }[];

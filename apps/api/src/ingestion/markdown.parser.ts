@@ -18,16 +18,23 @@
 import { htmlToMarkdown, htmlToPlainText } from './html-to-markdown';
 import type { ParsedDocument, Section, SourceLine } from './types';
 
+/** Start or end of a ``` or ~~~ code block. */
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+/** A "#" heading line: 1-6 hashes, a space, then the text. */
 const ATX_HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
+/** A line starting with <h1> ... <h6>. */
 const HTML_HEADING_OPEN = /^\s*<h([1-6])\b[^>]*>/i;
+/** Start of a <pre> code block. */
 const PRE_OPEN = /<pre\b/i;
+/** End of a <pre> code block. */
 const PRE_CLOSE = /<\/pre\s*>/i;
 /** Max lines an HTML heading may span, e.g. `<h1>\n  <a ...>Title</a>\n</h1>`. */
 const MAX_HTML_HEADING_LINES = 12;
 
+/** Size cap for a markdown chunk (about 300-400 tokens). */
 export const MARKDOWN_MAX_CHARS = 1_500;
 
+/** A heading found while reading the file. */
 interface Heading {
   level: number;
   text: string;
@@ -42,10 +49,16 @@ interface Heading {
  */
 export function parseMarkdown(text: string, title: string): ParsedDocument {
   const lines = toSourceLines(text);
+  // Finished sections, in file order.
   const sections: Section[] = [];
+  // Headings above the current line, outermost first. Example after "# A", "## B", "### C":
+  // [{1, A}, {2, B}, {3, C}]; a new "## D" pops B and C, giving the path [A, D].
   const stack: { level: number; text: string }[] = [];
+  // The section being filled; text before the first heading goes into a heading-less one.
   let current: Section = { headingPath: [], headingLines: [], bodyLines: [] };
+  // Inside a ``` / ~~~ code block: the marker that opened it, so only a matching one closes it.
   let fence: string | null = null;
+  // Inside a <pre> block (HTML code example).
   let inPre = false;
 
   for (let i = 0; i < lines.length; i++) {
@@ -98,6 +111,7 @@ export function parseMarkdown(text: string, title: string): ParsedDocument {
   };
 }
 
+/** Returns the heading starting at line `index` (# or HTML), or null if that line is not a heading. */
 function readHeading(lines: SourceLine[], index: number): Heading | null {
   const text = lines[index]?.text ?? '';
 
@@ -135,6 +149,7 @@ export function cleanHeadingText(text: string): string {
     .trim();
 }
 
+/** Splits text into numbered lines (Windows line endings handled). */
 export function toSourceLines(text: string): SourceLine[] {
   return text
     .replace(/\r\n?/g, '\n')
@@ -152,10 +167,12 @@ export function blankLineBlockStarts(lines: SourceLine[]): number[] {
   return starts;
 }
 
+/** Whether any of the lines has visible text. */
 function hasText(lines: SourceLine[]): boolean {
   return lines.some((l) => l.text.trim() !== '');
 }
 
+/** Compares two titles ignoring case and punctuation: "Some-Important-Concepts" = "Some Important Concepts". */
 function sameTitle(a: string, b: string): boolean {
   const normalise = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
   return normalise(a) === normalise(b);

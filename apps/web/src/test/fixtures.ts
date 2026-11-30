@@ -7,6 +7,7 @@ import type {
   SyncRun,
 } from '@preppilot/shared';
 
+/** A /health answer with everything up. */
 export const healthyResponse: HealthResponse = {
   status: 'ok',
   db: { status: 'up', latencyMs: 3 },
@@ -15,6 +16,7 @@ export const healthyResponse: HealthResponse = {
   timestamp: '2026-11-27T10:00:00.000Z',
 };
 
+/** A /health answer with the database down. */
 export const degradedResponse: HealthResponse = {
   status: 'degraded',
   db: { status: 'down', latencyMs: 2000, error: 'connect ECONNREFUSED 127.0.0.1:5432' },
@@ -23,6 +25,7 @@ export const degradedResponse: HealthResponse = {
   timestamp: '2026-11-27T10:00:00.000Z',
 };
 
+/** A fake fetch Response with a JSON body and the given status. */
 export function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -30,6 +33,7 @@ export function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
+/** A GET /stats answer matching the real index. */
 export const stats: IndexStats = {
   repos: 8,
   documents: 367,
@@ -38,6 +42,7 @@ export const stats: IndexStats = {
   lastSyncAt: null,
 };
 
+/** A GET /repos answer with two repos. */
 export const repos: RepoSummary[] = [
   {
     name: 'Some-Important-Concepts',
@@ -63,6 +68,7 @@ export const repos: RepoSummary[] = [
   },
 ];
 
+/** A GET /sync/runs answer with one run (the Phase 1 "1 chunk embedded" sync). */
 export const syncRuns: SyncRun[] = [
   {
     id: 1,
@@ -82,6 +88,7 @@ export const syncRuns: SyncRun[] = [
   },
 ];
 
+/** A GET /search answer with a note, a C++/JS twin and a video. */
 export const searchResponse: SearchResponse = {
   query: 'bloom filter',
   mode: 'hybrid',

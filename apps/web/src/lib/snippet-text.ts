@@ -5,6 +5,7 @@
  * HTML, so nothing from the database is ever rendered as HTML.
  */
 export const MATCH_START = String.fromCharCode(1);
+/** Marks the end of a matched word (see MATCH_START). */
 export const MATCH_END = String.fromCharCode(2);
 
 /**

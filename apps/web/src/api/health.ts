@@ -11,10 +11,12 @@
  */
 import { HealthResponseSchema, type HealthResponse } from '@preppilot/shared';
 
+/** The health check, through the Vite proxy (-> http://localhost:3000/health). */
 export const HEALTH_URL = '/api/health';
 
 /** Thrown when the API is unreachable or returns something that is not a health report. */
 export class HealthRequestError extends Error {
+  /** Shown in logs and stack traces as the error's type. */
   override readonly name = 'HealthRequestError';
 }
 
