@@ -1,0 +1,55 @@
+/**
+ * Opens ONE connection to GET /events for the whole app and shares what it hears.
+ *
+ * Why at the top of the app: the sync progress must survive moving between pages. Start a
+ * sync on "Repos & Sync", open "Search", come back: the progress is still there.
+ *
+ * It also refreshes data when something finishes, so the repo table, the dashboard numbers
+ * and the sync log update by themselves.
+ */
+import { AppEventSchema } from '@preppilot/shared';
+import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
+import { API_BASE } from '../api/client';
+import { useRefreshIndexData } from '../api/queries';
+import { LiveEventsContext } from './live-events-context';
+import { applyEvent, initialSyncProgress } from './sync-progress';
+
+export function LiveEventsProvider({ children }: { children: ReactNode }) {
+  const [connected, setConnected] = useState(false);
+  const [sync, dispatch] = useReducer(applyEvent, initialSyncProgress);
+  // Kept in a ref so the connection below is opened once, not on every render.
+  const refresh = useRef(useRefreshIndexData());
+
+  useEffect(() => {
+    // EventSource reconnects by itself if the API restarts.
+    const source = new EventSource(`${API_BASE}/events`);
+    source.onopen = () => {
+      setConnected(true);
+    };
+    source.onerror = () => {
+      setConnected(false);
+    };
+    source.onmessage = (message: MessageEvent<string>) => {
+      const parsed = AppEventSchema.safeParse(safeJson(message.data));
+      if (!parsed.success) return;
+      dispatch(parsed.data);
+      if (['sync.repo.finished', 'sync.finished', 'videos.finished'].includes(parsed.data.type)) {
+        void refresh.current();
+      }
+    };
+    return () => {
+      source.close();
+    };
+  }, []);
+
+  const value = useMemo(() => ({ connected, sync }), [connected, sync]);
+  return <LiveEventsContext.Provider value={value}>{children}</LiveEventsContext.Provider>;
+}
+
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}

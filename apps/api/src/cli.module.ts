@@ -9,10 +9,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { EmbeddingsModule } from './embeddings/embeddings.module';
+import { EventsModule } from './events/events.module';
 import { SyncModule } from './sync/sync.module';
 import { VideosModule } from './videos/videos.module';
 
 @Module({
-  imports: [ConfigModule, DatabaseModule, EmbeddingsModule, SyncModule, VideosModule],
+  imports: [ConfigModule, DatabaseModule, EmbeddingsModule, EventsModule, SyncModule, VideosModule],
 })
 export class CliModule {}

@@ -20,6 +20,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  customType,
   index,
   integer,
   pgEnum,
@@ -33,6 +34,9 @@ import {
 
 /** nomic-embed-text produces 768-dimensional vectors. */
 export const EMBEDDING_DIMENSIONS = 768;
+
+/** Postgres full-text search vector (keyword search). Drizzle has no built-in type for it. */
+const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
 export const documentKind = pgEnum('document_kind', ['markdown', 'text', 'code']);
 export const linkKind = pgEnum('link_kind', ['chatgpt', 'youtube', 'article', 'other']);
@@ -128,11 +132,24 @@ export const chunks = pgTable(
     endLine: integer('end_line').notNull(),
     embedding: vector('embedding', { dimensions: EMBEDDING_DIMENSIONS }),
     embedModel: text('embed_model'),
+    /**
+     * Words of the chunk for keyword search, filled in by Postgres itself. Heading words get
+     * weight A, body words weight B, so a match in a heading ranks higher.
+     * Example: "Bloom Filter > Key Properties" + "No false negatives..." ->
+     *   'bloom':1A 'filter':2A 'key':3A 'properti':4A 'fals':6B 'negat':7B ...
+     */
+    tsv: tsvector('tsv').generatedAlwaysAs(
+      sql`setweight(to_tsvector('english', preppilot_join_text(heading_path)), 'A') || setweight(to_tsvector('english', content), 'B')`,
+    ),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index('chunks_document_idx').on(t.documentId),
     index('chunks_content_hash_idx').on(t.contentHash),
+    // Fast "closest by meaning" search (approximate nearest neighbours, cosine distance).
+    index('chunks_embedding_hnsw_idx').using('hnsw', t.embedding.op('vector_cosine_ops')),
+    // Fast keyword search.
+    index('chunks_tsv_idx').using('gin', t.tsv),
   ],
 );
 

@@ -23,7 +23,7 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
-import type { RepoSummary, SyncRun, SyncStarted } from '@preppilot/shared';
+import type { IndexStats, RepoSummary, SyncRun, SyncStarted } from '@preppilot/shared';
 import { z } from 'zod';
 import { IndexRepository } from './index.repository';
 import { SyncService } from './sync.service';
@@ -66,6 +66,12 @@ export class SyncController {
   @Get('repos')
   repos(): Promise<RepoSummary[]> {
     return this.index.listRepos();
+  }
+
+  /** Dashboard numbers: repos, documents, note chunks, videos, last sync time. */
+  @Get('stats')
+  stats(): Promise<IndexStats> {
+    return this.index.stats();
   }
 
   private async startSync(repo?: string): Promise<string[]> {

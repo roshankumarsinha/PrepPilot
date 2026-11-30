@@ -9,6 +9,13 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>PrepPilot</title>
+    <script>
+      // Follow the system's light/dark setting (shadcn/ui styles dark mode via a `dark` class).
+      const dark = window.matchMedia('(prefers-color-scheme: dark)');
+      const apply = () => document.documentElement.classList.toggle('dark', dark.matches);
+      apply();
+      dark.addEventListener('change', apply);
+    </script>
   </head>
   <body>
     <div id="root"></div>

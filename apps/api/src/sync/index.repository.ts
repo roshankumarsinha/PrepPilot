@@ -12,8 +12,18 @@
  *   listRepos / listRuns -> data for GET /repos and GET /sync/runs
  */
 import { Injectable } from '@nestjs/common';
-import type { RepoSummary, SyncRun, SyncTrigger } from '@preppilot/shared';
-import { and, count, countDistinct, desc, eq, inArray, isNotNull, notInArray } from 'drizzle-orm';
+import type { IndexStats, RepoSummary, SyncRun, SyncTrigger } from '@preppilot/shared';
+import {
+  and,
+  count,
+  countDistinct,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  notInArray,
+  sql,
+} from 'drizzle-orm';
 import { DatabaseService } from '../database/database.service';
 import { chunks, documents, links, repos, syncRuns, type RepoRow } from '../database/schema';
 import type { ProcessedDocument } from '../ingestion/parse-document';
@@ -229,6 +239,33 @@ export class IndexRepository {
       .where(eq(chunks.documentId, documentId));
     await this.db.delete(documents).where(eq(documents.id, documentId));
     return row?.value ?? 0;
+  }
+
+  /** Numbers for the Dashboard: how much is indexed, and when the last sync ran. */
+  async stats(): Promise<IndexStats> {
+    const result = await this.db.execute<{
+      repos: number;
+      documents: number;
+      note_chunks: number;
+      videos: number;
+      last_sync_at: Date | string | null;
+    }>(sql`
+      select
+        (select count(*)::int from repos) as repos,
+        (select count(*)::int from documents where repo_id is not null) as documents,
+        (select count(*)::int from chunks c join documents d on d.id = c.document_id
+          where d.repo_id is not null) as note_chunks,
+        (select count(*)::int from documents where video_id is not null) as videos,
+        (select max(last_synced_at) from repos) as last_sync_at`);
+    const row = result.rows[0];
+    if (!row) throw new Error('Stats query returned no row');
+    return {
+      repos: row.repos,
+      documents: row.documents,
+      noteChunks: row.note_chunks,
+      videos: row.videos,
+      lastSyncAt: row.last_sync_at === null ? null : new Date(row.last_sync_at).toISOString(),
+    };
   }
 
   async listRepos(): Promise<RepoSummary[]> {

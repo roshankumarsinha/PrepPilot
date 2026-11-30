@@ -22,6 +22,20 @@
       "when": 1795978636916,
       "tag": "0002_phase_1b_youtube_videos",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795979690802,
+      "tag": "0003_search_helpers",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795979691211,
+      "tag": "0004_phase_2_search_indexes",
+      "breakpoints": true
     }
   ]
 }

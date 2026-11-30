@@ -1,0 +1,3 @@
+ALTER TABLE "chunks" ADD COLUMN "tsv" "tsvector" GENERATED ALWAYS AS (setweight(to_tsvector('english', preppilot_join_text(heading_path)), 'A') || setweight(to_tsvector('english', content), 'B')) STORED;--> statement-breakpoint
+CREATE INDEX "chunks_embedding_hnsw_idx" ON "chunks" USING hnsw ("embedding" vector_cosine_ops);--> statement-breakpoint
+CREATE INDEX "chunks_tsv_idx" ON "chunks" USING gin ("tsv");
