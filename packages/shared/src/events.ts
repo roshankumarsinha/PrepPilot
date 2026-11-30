@@ -1,0 +1,72 @@
+/**
+ * Live events sent to the browser over GET /events (Server-Sent Events).
+ *
+ * They travel: sync (API, `pnpm sync` or the timer) -> Postgres NOTIFY -> API LISTEN ->
+ * browser. Because they go through Postgres, a sync started in your terminal shows up live
+ * in the web app too.
+ *
+ * Example sequence for one repo:
+ *   { type: "sync.started", repos: ["Some-Important-Concepts"], trigger: "manual" }
+ *   { type: "sync.repo.started", repo: "Some-Important-Concepts" }
+ *   { type: "sync.repo.progress", repo: "...", mode: "incremental", done: 0, total: 1 }
+ *   { type: "sync.repo.progress", repo: "...", mode: "incremental", done: 1, total: 1 }
+ *   { type: "sync.repo.finished", repo: "...", status: "success", filesChanged: 1, chunksEmbedded: 1, ... }
+ *   { type: "sync.finished", repos: 1, failed: 0 }
+ */
+import { z } from 'zod';
+import { SyncTriggerSchema } from './sync.js';
+
+const at = z.iso.datetime({ offset: true });
+
+export const AppEventSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('sync.started'),
+    at,
+    trigger: SyncTriggerSchema,
+    repos: z.array(z.string()),
+  }),
+  z.object({ type: z.literal('sync.repo.started'), at, repo: z.string() }),
+  z.object({
+    type: z.literal('sync.repo.progress'),
+    at,
+    repo: z.string(),
+    mode: z.enum(['full', 'incremental', 'unchanged']),
+    /** Files handled so far, out of `total` files to look at in this sync. */
+    done: z.number().int().nonnegative(),
+    total: z.number().int().nonnegative(),
+  }),
+  z.object({
+    type: z.literal('sync.repo.finished'),
+    at,
+    repo: z.string(),
+    status: z.enum(['success', 'failed']),
+    mode: z.enum(['full', 'incremental', 'unchanged']),
+    filesChanged: z.number().int().nonnegative(),
+    chunksAdded: z.number().int().nonnegative(),
+    chunksRemoved: z.number().int().nonnegative(),
+    chunksEmbedded: z.number().int().nonnegative(),
+    durationMs: z.number().int().nonnegative(),
+    error: z.string().nullable(),
+  }),
+  z.object({
+    type: z.literal('sync.finished'),
+    at,
+    repos: z.number().int(),
+    failed: z.number().int(),
+  }),
+  z.object({
+    type: z.literal('videos.finished'),
+    at,
+    checked: z.number().int(),
+    fetched: z.number().int(),
+    chunksEmbedded: z.number().int(),
+  }),
+]);
+export type AppEvent = z.infer<typeof AppEventSchema>;
+
+/** An event before it is stamped with its time (`at` is added when it is published). */
+export type AppEventInput = AppEvent extends infer E
+  ? E extends AppEvent
+    ? Omit<E, 'at'>
+    : never
+  : never;

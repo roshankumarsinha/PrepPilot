@@ -7,3 +7,5 @@
 export * from './health.js';
 export * from './sync.js';
 export * from './videos.js';
+export * from './search.js';
+export * from './events.js';
