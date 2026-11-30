@@ -38,6 +38,12 @@ describe('OllamaEmbeddingProvider', () => {
     });
   });
 
+  it('uses the cut-off measured for nomic, and none for other models', () => {
+    expect(provider.minUsefulSimilarity).toBe(0.6);
+    const other = new OllamaEmbeddingProvider(testEnv({ EMBED_MODEL: 'mxbai-embed-large' }));
+    expect(other.minUsefulSimilarity).toBe(0);
+  });
+
   it('uses the query prefix for search queries', async () => {
     fetchMock.mockResolvedValue(json({ embeddings: [vector(3)] }));
     await provider.embedQuery('consistent hashing');

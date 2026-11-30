@@ -42,6 +42,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
   private readonly logger = new Logger(OllamaEmbeddingProvider.name);
   readonly model: string;
   readonly dimensions = EMBEDDING_DIMENSIONS;
+  readonly minUsefulSimilarity: number;
   private readonly baseUrl: string;
   private readonly usesNomicPrefixes: boolean;
 
@@ -49,6 +50,9 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     this.model = env.EMBED_MODEL;
     this.baseUrl = env.OLLAMA_URL.replace(/\/+$/, '');
     this.usesNomicPrefixes = this.model.startsWith('nomic-embed-text');
+    // Measured on the real notes for nomic-embed-text (see search.service.ts). An unmeasured
+    // model gets no cut-off rather than a wrong one.
+    this.minUsefulSimilarity = this.usesNomicPrefixes ? 0.6 : 0;
   }
 
   async embedDocuments(texts: string[]): Promise<number[][]> {

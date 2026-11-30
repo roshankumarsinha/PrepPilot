@@ -15,6 +15,12 @@ export interface EmbeddingProvider {
   /** Stored on every chunk so a model change can be detected and re-embedded. */
   readonly model: string;
   readonly dimensions: number;
+  /**
+   * Cosine similarity below which a match carries no real signal for this model. Hybrid search
+   * drops weaker vector matches. Each model has its own scale, so it is measured per model.
+   * Example: nomic-embed-text puts real matches at 0.71-0.84 and noise at about 0.54 -> 0.6.
+   */
+  readonly minUsefulSimilarity: number;
   /** Embeds note chunks, in order. */
   embedDocuments(texts: string[]): Promise<number[][]>;
   /** Embeds a search query (some models use a different prefix for queries). */
