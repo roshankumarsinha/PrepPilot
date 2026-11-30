@@ -81,6 +81,35 @@ videos are looked up automatically; `pnpm videos` does it now.
 | `GET /videos?status=gone` | Deleted or private videos, so you can fix those links           |
 | `POST /videos/fetch`      | Look up new videos in the background (409 if a sync is running) |
 
+## Search and the web app
+
+Open http://localhost:5173 after `pnpm dev`:
+
+| Page             | What it shows                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| **Dashboard**    | Repos, note chunks, videos, last sync, chunks per repo, recent syncs, health        |
+| **Repos & Sync** | Each repo's indexed commit, a Sync button, live progress, and the sync log          |
+| **Search**       | Results with heading path, highlighted snippet and a link to the exact GitHub lines |
+
+Search combines two searches with reciprocal rank fusion (`apps/api/src/search`):
+
+- **Vector**: the question is embedded and compared by meaning (pgvector HNSW index, cosine).
+- **Keyword**: Postgres full-text search on a generated `tsv` column (heading words weigh
+  more). Any word may match; chunks containing more of the question's words rank first.
+
+The C++ and JavaScript versions of a problem are shown as one result. The Search page has
+a Hybrid / Vector / Keyword toggle to compare them, plus notes/videos and repo filters.
+
+Live updates: the sync publishes its progress with Postgres `NOTIFY`; the API `LISTEN`s and
+forwards it to the browser over Server-Sent Events. A `pnpm sync` in a terminal shows up live
+in the web app too.
+
+| Endpoint                        | What it does                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `GET /search?q=...&mode=hybrid` | Search (`mode`: hybrid, vector, keyword; `kind`: all, notes, videos; `repo`, `pathPrefix`, `limit`) |
+| `GET /events`                   | Live events (Server-Sent Events)                                                                    |
+| `GET /stats`                    | Dashboard numbers                                                                                   |
+
 ## Scripts
 
 | Command            | What it does                                                          |
