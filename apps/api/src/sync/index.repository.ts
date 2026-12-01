@@ -121,6 +121,22 @@ export class IndexRepository {
       .where(eq(repos.id, repoId));
   }
 
+  /**
+   * Marks interview questions out of date when the notes they were built from changed: any
+   * source chunk is gone, or has a different content hash than when the question was asked.
+   * (An edited chunk is stored as a new row, so "gone" covers most edits.) Returns how many
+   * questions were newly marked.
+   */
+  async markStaleQuestions(): Promise<number> {
+    const result = await this.database.db.execute(sql`
+      update questions q set is_stale = true
+      where not q.is_stale and exists (
+        select 1 from unnest(q.chunk_ids, q.chunk_hashes) as s(id, hash)
+        left join chunks c on c.id = s.id
+        where c.id is null or c.content_hash <> s.hash)`);
+    return result.rowCount ?? 0;
+  }
+
   /** Updates only the last-sync time of a repo. Not used at the moment. */
   async markChecked(repoId: number): Promise<void> {
     await this.db.update(repos).set({ lastSyncedAt: new Date() }).where(eq(repos.id, repoId));
