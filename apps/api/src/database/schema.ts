@@ -217,7 +217,7 @@ export const agentSource = pgEnum('agent_source', ['mcp', 'claude-api']);
 export const agentEventStatus = pgEnum('agent_event_status', ['ok', 'error']);
 
 /**
- * One row per tool call by Claude (Phase 3): the activity feed and, later, Replay mode.
+ * One row per tool call by Claude (Phase 3): the activity feed and, later, Replay mode (Phase 6).
  * Written by whichever process ran the tool (MCP server or API) and announced with NOTIFY.
  *
  * Example row: session 3f2a..., client "claude-code", tool "search_notes",
