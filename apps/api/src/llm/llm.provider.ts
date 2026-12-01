@@ -2,8 +2,8 @@
  * The CONTRACT for any in-app LLM (the rule in CLAUDE.md): something that answers a question
  * by calling PrepPilot's tools.
  *
- * Today: AnthropicProvider (Claude API, only when ANTHROPIC_API_KEY is set).
- * Phase 7: OllamaProvider (a local model) behind the same interface.
+ * Today: AnthropicProvider (Claude API, only when ANTHROPIC_API_KEY is set). Another model
+ * (e.g. a local one) would be one more class behind the same interface.
  * Without a key, the Ask page explains how to use Claude Code / Desktop through MCP instead.
  */
 import type { AskStatus } from '@preppilot/shared';

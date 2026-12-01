@@ -3,7 +3,7 @@
 AI co-pilot for interview prep: RAG + MCP agents over my own GitHub notes repos
 (backend/frontend system design, HLD, LLD, DSA, AI notes, NestJS, Node, JS, React).
 
-The full build plan is in `docs/PLAN.md` (phases 0–8). Always read the section for
+The full build plan is in `docs/PLAN.md` (phases 0–6). Always read the section for
 the current phase before starting work, and check its "Done when" line before
 calling a phase finished.
 
@@ -37,7 +37,7 @@ calling a phase finished.
   `git diff --name-status <last_indexed_sha>..HEAD`.
 - Business logic lives in services that both the REST controllers and the MCP
   tools call; controllers and tools stay thin.
-- An `LlmProvider` interface wraps any in-app LLM use (Claude API now, Ollama in Phase 7).
+- An `LlmProvider` interface wraps any in-app LLM use (today only the optional Claude API).
 
 ## Code conventions
 
