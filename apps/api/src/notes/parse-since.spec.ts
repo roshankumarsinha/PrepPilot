@@ -1,6 +1,7 @@
 /** TEST: the dates get_changes_since accepts. */
 import { parseSince } from './parse-since';
 
+/** A fixed "now", so relative dates like "7 days" always give the same answer. */
 const now = new Date('2026-11-30T12:00:00Z');
 
 describe('parseSince', () => {

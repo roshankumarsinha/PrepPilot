@@ -5,6 +5,7 @@ import { LlmUnavailableError } from '../llm/llm.provider';
 import { AskController } from './ask.controller';
 import type { AskService } from './ask.service';
 
+/** An AskController whose service always fails with `error`. */
 function controllerThrowing(error: unknown) {
   const service = {
     ask: jest.fn().mockRejectedValue(error),
@@ -13,6 +14,7 @@ function controllerThrowing(error: unknown) {
   return new AskController(service);
 }
 
+/** The HTTP status and message the controller turns `error` into. */
 async function statusOf(error: unknown): Promise<{ status: number; message: string }> {
   try {
     await controllerThrowing(error).question({ question: 'q' });

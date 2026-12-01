@@ -3,7 +3,9 @@
  */
 import { parseEnv } from './env';
 
+/** A valid database URL, so each test only sets what it is about. */
 const DATABASE_URL = 'postgres://user:pass@localhost:5432/db';
+/** A pretend project root that relative paths are resolved against. */
 const ROOT = '/work/preppilot';
 
 describe('parseEnv', () => {

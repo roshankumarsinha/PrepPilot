@@ -30,9 +30,12 @@ import { SyncService } from '../src/sync/sync.service';
 import { FakeEmbeddingProvider } from './fakes';
 import { GitFixture } from './git-fixture';
 
+/** The test notes repo's name. */
 const REPO = 'mcp-notes';
+/** The test repo's README: a Consistent Hashing and a Caching section. */
 const hashing = `# System Design\n\n## Consistent Hashing\n\n${'Consistent hashing places servers and keys on a ring so adding a server moves only a few keys. '.repeat(4)}\n\n## Caching\n\n${'A cache keeps hot data close to the reader to cut latency. '.repeat(6)}\n`;
 
+/** The text of the first content block of an MCP tool result. */
 const text = (result: unknown) => ((result as CallToolResult).content[0] as { text: string }).text;
 
 describe('MCP server (e2e)', () => {

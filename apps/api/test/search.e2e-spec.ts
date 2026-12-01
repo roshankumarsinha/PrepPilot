@@ -23,18 +23,23 @@ import { SyncService } from '../src/sync/sync.service';
 import { FakeEmbeddingProvider } from './fakes';
 import { GitFixture } from './git-fixture';
 
+/** The test notes repo's name. */
 const REPO = 'search-notes';
 // Each section is over 300 characters, so it stays its own chunk (smaller ones are merged).
 const bloomText =
   'A bloom filter is a space efficient probabilistic set. It never gives false negatives, but false positives are possible. '.repeat(
     3,
   );
+/** Text for the Graphs section, long enough to be its own chunk. */
 const graphText =
   'A graph has vertices and edges. Breadth first search visits neighbours level by level. '.repeat(
     4,
   );
+/** A README with a Bloom Filter and a Graphs section. */
 const bloom = `# Concepts\n\n## Bloom Filter\n\n${bloomText}\n\n## Graphs\n\n${graphText}\n`;
+/** A short note about React hooks, for the path filter tests. */
 const hooks = `# Hooks\n\nuseCallback memoizes a function between renders so children do not re-render.\n`;
+/** The same solution in two languages, for the C++/JS twin grouping test. */
 const twin = (lang: string) =>
   `// Merge two binary search trees into one balanced tree (${lang}).\nfunction mergeTrees() {}\n`;
 

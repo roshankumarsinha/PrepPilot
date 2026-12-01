@@ -1,8 +1,10 @@
 /** TEST: the YouTube oEmbed client, with every request answered by a fake. */
 import { YouTubeClient, type HttpFetch } from './youtube.client';
 
+/** The video whose title is looked up. */
 const video = 'https://www.youtube.com/watch?v=abc';
 
+/** A YouTubeClient whose HTTP calls all answer with `status` and `body`, plus the URLs it asked for. */
 function clientAnswering(status: number, body = ''): { client: YouTubeClient; urls: string[] } {
   const urls: string[] = [];
   const http: HttpFetch = (input) => {

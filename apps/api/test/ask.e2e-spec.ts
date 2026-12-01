@@ -20,9 +20,12 @@ import { FakeAnthropic } from './fake-anthropic';
 import { FakeEmbeddingProvider } from './fakes';
 import { GitFixture } from './git-fixture';
 
+/** The test notes repo's name. */
 const REPO = 'ask-notes';
+/** The test repo's README: one Bloom Filter section, long enough to be its own chunk. */
 const notes = `# Concepts\n\n## Bloom Filter\n\n${'A bloom filter never gives false negatives but may give false positives. '.repeat(5)}\n`;
 
+/** Starts the full API with the given Claude client (null = no API key). */
 async function startApp(fixture: GitFixture, anthropic: FakeAnthropic | null) {
   const env = { ...loadEnv(), REPOS_CONFIG: fixture.writeConfig(REPO), DATA_DIR: fixture.dataDir };
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })

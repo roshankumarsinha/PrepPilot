@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { HealthResponseSchema, type HealthResponse } from './health.js';
 
+/** A health answer where everything is up. */
 const healthy: HealthResponse = {
   status: 'ok',
   db: { status: 'up', latencyMs: 2 },

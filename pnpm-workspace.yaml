@@ -1,3 +1,5 @@
+# The pnpm workspace: every folder in apps/ (api, web) and packages/ (shared) is a package,
+# so they can depend on each other (e.g. "@preppilot/shared": "workspace:^").
 packages:
   - apps/*
   - packages/*

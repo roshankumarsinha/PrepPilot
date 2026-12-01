@@ -8,7 +8,9 @@ import type { AgentTool, CallContext } from './agent-tool';
 import { ToolInputError } from './note-tools';
 import { ToolCallError, ToolCallRecorder } from './tool-call-recorder';
 
+/** Who is calling: one Claude Code session over MCP. */
 const context: CallContext = { sessionId: 's1', client: 'claude-code', source: 'mcp' };
+/** Builds a fake `search_notes` tool whose `run` each test chooses. */
 const tool = (run: AgentTool['run']): AgentTool => ({
   name: 'search_notes',
   title: 'Search notes',
@@ -17,6 +19,7 @@ const tool = (run: AgentTool['run']): AgentTool => ({
   run,
 });
 
+/** A recorder with a fake database and publisher that remember what they were given. */
 function setup() {
   const inserted: NewAgentEvent[] = [];
   const published: unknown[] = [];
