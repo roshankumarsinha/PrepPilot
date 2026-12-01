@@ -1,6 +1,7 @@
 /**
  * The web app's "Ask" feature: answers a question with the in-app agent (Claude API), using
- * the same four tools as the MCP server. Each question is one session in the activity feed.
+ * the four read-only note tools the MCP server also offers (not the interview tools, which
+ * write data). Each question is one session in the activity feed.
  *
  * Example: ask("What do my notes say about consistent hashing?")
  *   -> search_notes, get_chunk (recorded, shown live) -> answer citing the notes' GitHub links

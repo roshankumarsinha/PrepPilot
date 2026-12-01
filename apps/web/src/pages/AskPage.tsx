@@ -2,7 +2,8 @@
  * ASK: question in, answer out, citing your notes.
  *
  * With ANTHROPIC_API_KEY in .env, the in-app agent (Claude API) answers here using the same
- * four tools Claude Code uses; its tool calls show up on the Activity page while it works.
+ * four note tools Claude Code uses (search_notes, get_chunk, list_topics, get_changes_since);
+ * its tool calls show up on the Activity page while it works.
  * Without a key, this page explains how to ask through Claude Code or Claude Desktop instead
  * (free with a Claude plan, through the PrepPilot MCP server).
  */
