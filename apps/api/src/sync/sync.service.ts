@@ -205,6 +205,7 @@ export class SyncService {
         await progress.fileDone();
       }
 
+      await this.recordEditDates({ dir, repoId: row.id, work, lastSha: row.lastIndexedSha, toSha });
       await this.index.markIndexed(row.id, toSha, configHash);
       const durationMs = Date.now() - startedAt;
       await this.index.finishRun(runId, { ...counts, status: 'success', toSha, durationMs });
@@ -305,6 +306,31 @@ export class SyncService {
     counts.chunksAdded += changes.chunksAdded;
     counts.chunksRemoved += changes.chunksRemoved;
     counts.chunksEmbedded += changes.chunksEmbedded;
+  }
+
+  /**
+   * Stores when each note was last edited, from git, for the files this sync looked at and
+   * for any note without a date yet. Uses one `git log` call: only the new commits when
+   * that is enough, the whole history otherwise.
+   */
+  private async recordEditDates(input: {
+    dir: string;
+    repoId: number;
+    work: WorkList;
+    lastSha: string | null;
+    toSha: string;
+  }): Promise<void> {
+    const { dir, repoId, work, lastSha, toSha } = input;
+    const missing = await this.index.pathsWithoutChangedAt(repoId);
+    const wanted = new Set([...work.process, ...missing]);
+    if (wanted.size === 0) return;
+
+    const onlyNewCommits = work.mode === 'incremental' && missing.length === 0 && lastSha !== null;
+    const dates = await this.git.lastCommitDates(
+      dir,
+      onlyNewCommits ? { from: lastSha, to: toSha } : undefined,
+    );
+    await this.index.setChangedAt(repoId, new Map([...dates].filter(([path]) => wanted.has(path))));
   }
 
   /**

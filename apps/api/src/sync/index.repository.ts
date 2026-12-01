@@ -21,6 +21,7 @@ import {
   eq,
   inArray,
   isNotNull,
+  isNull,
   notInArray,
   sql,
 } from 'drizzle-orm';
@@ -123,6 +124,25 @@ export class IndexRepository {
   /** Updates only the last-sync time of a repo. Not used at the moment. */
   async markChecked(repoId: number): Promise<void> {
     await this.db.update(repos).set({ lastSyncedAt: new Date() }).where(eq(repos.id, repoId));
+  }
+
+  /** Paths of a repo's notes that have no edit date yet (indexed before changed_at existed). */
+  async pathsWithoutChangedAt(repoId: number): Promise<string[]> {
+    const rows = await this.db
+      .select({ path: documents.path })
+      .from(documents)
+      .where(and(eq(documents.repoId, repoId), isNull(documents.changedAt)));
+    return rows.map((r) => r.path);
+  }
+
+  /** Stores when each note was last edited (from git), for the given paths of one repo. */
+  async setChangedAt(repoId: number, dates: Map<string, Date>): Promise<void> {
+    for (const [path, date] of dates) {
+      await this.db
+        .update(documents)
+        .set({ changedAt: date })
+        .where(and(eq(documents.repoId, repoId), eq(documents.path, path)));
+    }
   }
 
   /** Every document of a repo, by path, with its fingerprint (to skip unchanged files). */

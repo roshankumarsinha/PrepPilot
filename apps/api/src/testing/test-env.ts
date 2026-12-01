@@ -18,6 +18,9 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
     DATA_DIR: '/tmp/preppilot/data/repos',
     SYNC_SCHEDULE_ENABLED: false,
     SYNC_CRON: '*/15 * * * *',
+    ANTHROPIC_API_KEY: undefined,
+    ANTHROPIC_MODEL: 'claude-opus-5-5',
+    ANTHROPIC_EFFORT: 'medium',
     ...overrides,
   };
 }

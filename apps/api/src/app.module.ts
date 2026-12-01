@@ -11,8 +11,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { EmbeddingsModule } from './embeddings/embeddings.module';
+import { AgentToolsModule } from './agent-tools/agent-tools.module';
+import { AskModule } from './ask/ask.module';
 import { EventsModule, EventsStreamModule } from './events/events.module';
 import { HealthModule } from './health/health.module';
+import { NotesModule } from './notes/notes.module';
 import { SearchModule } from './search/search.module';
 import { VideosModule } from './videos/videos.module';
 import { SyncSchedulerModule } from './sync/sync-scheduler.module';
@@ -30,6 +33,9 @@ import { SyncModule } from './sync/sync.module';
     SyncModule,
     VideosModule,
     SearchModule,
+    NotesModule,
+    AgentToolsModule,
+    AskModule,
     SyncSchedulerModule,
   ],
 })

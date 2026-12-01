@@ -20,6 +20,7 @@
 import { sql } from 'drizzle-orm';
 import {
   check,
+  jsonb,
   customType,
   index,
   integer,
@@ -109,7 +110,15 @@ export const documents = pgTable(
     contentHash: text('content_hash').notNull(),
     /** Links the C++ and JS versions of the same problem (see `codePairs` in repos.yaml). */
     problemKey: text('problem_key'),
+    /** Last time the row was written (also when only the parser changed). */
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * When the note was last edited: the date of the last git commit that touched the file.
+     * Filled in by the sync from `git log` (null until the first sync after this column was
+     * added). Re-indexing a file (e.g. after a parser fix) does not change it, so
+     * get_changes_since reports real edits. Null for videos.
+     */
+    changedAt: timestamp('changed_at', { withTimezone: true }),
   },
   (t) => [
     uniqueIndex('documents_repo_path_idx').on(t.repoId, t.path),
@@ -197,6 +206,39 @@ export const syncRuns = pgTable(
   (t) => [index('sync_runs_repo_started_idx').on(t.repoId, t.startedAt)],
 );
 
+/** Who called a tool: Claude Code / Desktop over MCP, or the in-app agent over the Claude API. */
+export const agentSource = pgEnum('agent_source', ['mcp', 'claude-api']);
+/** Whether a tool call worked. */
+export const agentEventStatus = pgEnum('agent_event_status', ['ok', 'error']);
+
+/**
+ * One row per tool call by Claude (Phase 3): the activity feed and, later, Replay mode.
+ * Written by whichever process ran the tool (MCP server or API) and announced with NOTIFY.
+ *
+ * Example row: session 3f2a..., client "claude-code", tool "search_notes",
+ *   args { query: "consistent hashing" }, result "8 results, top: ...", 92 ms, ok
+ */
+export const agentEvents = pgTable(
+  'agent_events',
+  {
+    id: serial('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    client: text('client'),
+    source: agentSource('source').notNull(),
+    tool: text('tool').notNull(),
+    args: jsonb('args').$type<Record<string, unknown>>().notNull(),
+    resultSummary: text('result_summary'),
+    status: agentEventStatus('status').notNull(),
+    error: text('error'),
+    latencyMs: integer('latency_ms').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('agent_events_created_idx').on(t.createdAt),
+    index('agent_events_session_idx').on(t.sessionId),
+  ],
+);
+
 /** One row of `repos`, as Drizzle returns it. */
 export type RepoRow = typeof repos.$inferSelect;
 /** One row of `documents`, as Drizzle returns it. */
@@ -207,3 +249,5 @@ export type ChunkRow = typeof chunks.$inferSelect;
 export type SyncRunRow = typeof syncRuns.$inferSelect;
 /** One row of `videos`, as Drizzle returns it. */
 export type VideoRow = typeof videos.$inferSelect;
+/** One row of `agent_events`, as Drizzle returns it. */
+export type AgentEventRow = typeof agentEvents.$inferSelect;

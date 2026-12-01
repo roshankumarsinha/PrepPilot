@@ -9,9 +9,10 @@ calling a phase finished.
 
 ## Constraints (non-negotiable)
 
-- **Zero cost.** No paid APIs, no cloud services, no hosted databases.
-- **Never add an Anthropic API key** or any code that calls the Anthropic API.
-  Claude's reasoning happens in Claude Code / Claude Desktop through our MCP server.
+- **Zero cost by default.** No paid APIs required, no cloud services, no hosted databases.
+  Claude Code / Claude Desktop reach the notes through our MCP server.
+- **Claude API is optional.** If `ANTHROPIC_API_KEY` is set in `.env`, the in-app agent
+  uses it (AnthropicProvider). Never require it, never commit it, never log it.
 - Everything runs locally: Postgres in Docker, embeddings via Ollama.
 - This is a portfolio project: code should be production quality and easy to read.
 
@@ -36,7 +37,7 @@ calling a phase finished.
   `git diff --name-status <last_indexed_sha>..HEAD`.
 - Business logic lives in services that both the REST controllers and the MCP
   tools call; controllers and tools stay thin.
-- An `LlmProvider` interface wraps any in-app LLM use (Ollama only).
+- An `LlmProvider` interface wraps any in-app LLM use (Claude API now, Ollama in Phase 7).
 
 ## Code conventions
 
@@ -62,5 +63,6 @@ calling a phase finished.
 - `pnpm db:migrate` — apply database migrations
 - `pnpm sync [repo]` — sync the notes repos in `repos.yaml` now (needs Ollama running)
 - `pnpm videos` — look up titles of new YouTube links in the notes (needs Ollama running)
+- `node apps/api/dist/mcp.main.js` — the MCP server (started by Claude via `.mcp.json`; run `pnpm build` first)
 - `pnpm dev` — run api + web together
 - `pnpm lint` / `pnpm test` — lint and test everything

@@ -14,6 +14,7 @@
  *   { type: "sync.finished", repos: 1, failed: 0 }
  */
 import { z } from 'zod';
+import { AgentEventSchema } from './agent.js';
 import { SyncTriggerSchema } from './sync.js';
 
 /** When an event happened (ISO date-time), stamped by the publisher. */
@@ -56,6 +57,8 @@ export const AppEventSchema = z.discriminatedUnion('type', [
     repos: z.number().int(),
     failed: z.number().int(),
   }),
+  /** A tool was called by Claude (Code, Desktop or the in-app agent). */
+  z.object({ type: z.literal('agent.tool_called'), at, event: AgentEventSchema }),
   z.object({
     type: z.literal('videos.finished'),
     at,

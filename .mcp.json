@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "preppilot": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["apps/api/dist/mcp.main.js"]
+    }
+  }
+}
