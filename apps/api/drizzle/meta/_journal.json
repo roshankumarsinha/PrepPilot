@@ -43,6 +43,13 @@
       "when": 1796053596219,
       "tag": "0005_phase_3_agent_events",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796113845579,
+      "tag": "0006_phase_4_interviews",
+      "breakpoints": true
     }
   ]
 }

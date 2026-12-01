@@ -7,6 +7,9 @@
  * How the tables relate (one repo has many documents, and so on):
  *   repos --< documents --< chunks --< links
  *     \--< sync_runs
+ *     \--< topic_stats                       (Phase 4: spaced repetition per topic)
+ *   interview_sessions --< questions --< attempts   (Phase 4: mock interviews)
+ *   agent_events                                     (Phase 3: every tool call by Claude)
  *
  * Example rows after syncing your notes:
  *   repos:     Some-Important-Concepts (last_indexed_sha = 09e9825)
@@ -19,7 +22,9 @@
  */
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   check,
+  doublePrecision,
   jsonb,
   customType,
   index,
@@ -239,6 +244,136 @@ export const agentEvents = pgTable(
   ],
 );
 
+/** Whether a mock interview is still running. */
+export const interviewStatus = pgEnum('interview_status', ['active', 'ended']);
+
+/**
+ * One mock interview (Phase 4), started by Claude with start_session.
+ * `agent_session_id` is the agent_events session of the Claude connection that ran it, so the
+ * Interview page can show every tool call made during the interview.
+ *
+ * Example row: round "lld", focus null, client "claude-code", active, started 10:40
+ */
+export const interviewSessions = pgTable(
+  'interview_sessions',
+  {
+    id: serial('id').primaryKey(),
+    /** The round name from repos.yaml, e.g. "lld". */
+    roundType: text('round_type').notNull(),
+    /** Its readable name at the time, e.g. "Low-level design" (kept if repos.yaml changes). */
+    roundLabel: text('round_label').notNull(),
+    /** Optional narrower subject, e.g. "design patterns". */
+    focus: text('focus'),
+    status: interviewStatus('status').notNull().default('active'),
+    source: agentSource('source').notNull(),
+    client: text('client'),
+    agentSessionId: text('agent_session_id').notNull(),
+    /** Claude's closing summary, from end_session. */
+    summary: text('summary'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+  },
+  (t) => [index('interview_sessions_started_idx').on(t.startedAt)],
+);
+
+/**
+ * The source notes of a question, as they were when it was picked. Links are pinned to the
+ * commit indexed then, so they keep showing the exact text after the note changes.
+ */
+export interface QuestionSourceSnapshot {
+  chunkId: number;
+  headingPath: string[];
+  repo: string;
+  path: string;
+  startLine: number;
+  endLine: number;
+  url: string | null;
+}
+
+/**
+ * One question of an interview. next_question creates it (topic and source chunks), then
+ * ask_question fills in the exact wording.
+ *
+ * `chunk_ids` and `chunk_hashes` record which text the question was built from. After each sync,
+ * a question whose chunk is gone or has a new hash is marked `is_stale` (out of date).
+ */
+export const questions = pgTable(
+  'questions',
+  {
+    id: serial('id').primaryKey(),
+    sessionId: integer('session_id')
+      .notNull()
+      .references(() => interviewSessions.id, { onDelete: 'cascade' }),
+    /** 1 for the first question of the interview, 2 for the next, and so on. */
+    ordinal: integer('ordinal').notNull(),
+    repoId: integer('repo_id')
+      .notNull()
+      .references(() => repos.id, { onDelete: 'cascade' }),
+    /** "Section > Subsection" of the notes, the same key as topic_stats.topic. */
+    topic: text('topic').notNull(),
+    /** The exact wording Claude asked; null until ask_question. */
+    text: text('text'),
+    chunkIds: integer('chunk_ids').array().notNull(),
+    chunkHashes: text('chunk_hashes').array().notNull(),
+    sources: jsonb('sources').$type<QuestionSourceSnapshot[]>().notNull(),
+    isStale: boolean('is_stale').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    askedAt: timestamp('asked_at', { withTimezone: true }),
+  },
+  (t) => [uniqueIndex('questions_session_ordinal_idx').on(t.sessionId, t.ordinal)],
+);
+
+/** The user's answer to a question and Claude's score (0-10) and feedback. One per question. */
+export const attempts = pgTable(
+  'attempts',
+  {
+    id: serial('id').primaryKey(),
+    questionId: integer('question_id')
+      .notNull()
+      .references(() => questions.id, { onDelete: 'cascade' }),
+    answer: text('answer').notNull(),
+    score: integer('score').notNull(),
+    feedback: text('feedback').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('attempts_question_idx').on(t.questionId),
+    check('attempts_score_range', sql`${t.score} between 0 and 10`),
+  ],
+);
+
+/**
+ * Spaced repetition per topic (simple SM-2), updated after every scored answer.
+ * A low score brings the topic back tomorrow; good scores push it further out each time.
+ *
+ * Example row: Some-Important-Concepts · "Some Important Concepts > Bloom Filter" ·
+ *   ease 2.36, interval 6 days, avg 7.5 over 2 answers, due 2026-12-08
+ */
+export const topicStats = pgTable(
+  'topic_stats',
+  {
+    id: serial('id').primaryKey(),
+    repoId: integer('repo_id')
+      .notNull()
+      .references(() => repos.id, { onDelete: 'cascade' }),
+    topic: text('topic').notNull(),
+    /** SM-2 "easiness": how fast the interval grows (starts at 2.5, never below 1.3). */
+    ease: doublePrecision('ease').notNull(),
+    intervalDays: integer('interval_days').notNull(),
+    /** Good answers in a row (reset by a weak one). */
+    repetitions: integer('repetitions').notNull(),
+    attempts: integer('attempts').notNull(),
+    avgScore: doublePrecision('avg_score').notNull(),
+    lastScore: integer('last_score').notNull(),
+    dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+    lastReviewedAt: timestamp('last_reviewed_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    uniqueIndex('topic_stats_repo_topic_idx').on(t.repoId, t.topic),
+    index('topic_stats_due_idx').on(t.dueAt),
+  ],
+);
+
 /** One row of `repos`, as Drizzle returns it. */
 export type RepoRow = typeof repos.$inferSelect;
 /** One row of `documents`, as Drizzle returns it. */
@@ -251,3 +386,9 @@ export type SyncRunRow = typeof syncRuns.$inferSelect;
 export type VideoRow = typeof videos.$inferSelect;
 /** One row of `agent_events`, as Drizzle returns it. */
 export type AgentEventRow = typeof agentEvents.$inferSelect;
+/** One row of `interview_sessions`, as Drizzle returns it. */
+export type InterviewSessionRow = typeof interviewSessions.$inferSelect;
+/** One row of `questions`, as Drizzle returns it. */
+export type QuestionRow = typeof questions.$inferSelect;
+/** One row of `topic_stats`, as Drizzle returns it. */
+export type TopicStatsRow = typeof topicStats.$inferSelect;
