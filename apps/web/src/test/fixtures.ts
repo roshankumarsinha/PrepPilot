@@ -3,7 +3,11 @@ import type {
   AgentEvent,
   HealthResponse,
   IndexStats,
+  InterviewDetail,
+  InterviewSummary,
+  ProgressResponse,
   RepoSummary,
+  Round,
   SearchResponse,
   SyncRun,
 } from '@preppilot/shared';
@@ -176,3 +180,175 @@ export const agentEvents: AgentEvent[] = [
     createdAt: '2026-11-30T10:00:00.000Z',
   },
 ];
+
+/** The rounds from repos.yaml, as GET /interviews/rounds returns them. */
+export const rounds: Round[] = [
+  {
+    name: 'lld',
+    label: 'Low-level design',
+    sources: [{ repo: 'namaste-frontend-system-design', paths: ['Design Patterns/'] }],
+    topics: 9,
+  },
+  { name: 'dsa', label: 'DSA', sources: [{ repo: 'DSA', paths: [] }], topics: 320 },
+];
+
+/** A running LLD interview with one answered question, as the list shows it. */
+export const interviewSummary: InterviewSummary = {
+  id: 7,
+  roundType: 'lld',
+  roundLabel: 'Low-level design',
+  focus: null,
+  status: 'active',
+  client: 'claude-code',
+  source: 'mcp',
+  startedAt: '2026-12-01T10:00:00.000Z',
+  endedAt: null,
+  questionCount: 2,
+  answered: 1,
+  avgScore: 4,
+};
+
+/**
+ * Interview 7 in full: question 1 answered (4/10) and out of date, question 2 asked and waiting
+ * for an answer, and the tool calls behind them.
+ */
+export const interviewDetail: InterviewDetail = {
+  ...interviewSummary,
+  summary: null,
+  questions: [
+    {
+      id: 31,
+      ordinal: 1,
+      repo: 'namaste-frontend-system-design',
+      topic: 'Design Patterns > Singleton',
+      text: 'When would you choose a singleton, and what does it cost you?',
+      isStale: true,
+      askedAt: '2026-12-01T10:00:20.000Z',
+      sources: [
+        {
+          chunkId: 812,
+          headingPath: ['Design Patterns', 'Singleton'],
+          repo: 'namaste-frontend-system-design',
+          path: 'Design Patterns/Readme.md',
+          lines: { start: 40, end: 52 },
+          url: 'https://github.com/me/namaste-frontend-system-design/blob/abc/Design%20Patterns/Readme.md#L40-L52',
+          stillCurrent: false,
+        },
+      ],
+      attempt: {
+        answer: 'When I need one shared instance, like a logger.',
+        score: 4,
+        feedback: 'Good example. **Missing**: global state makes testing harder.',
+        createdAt: '2026-12-01T10:02:00.000Z',
+      },
+    },
+    {
+      id: 32,
+      ordinal: 2,
+      repo: 'namaste-frontend-system-design',
+      topic: 'Design Patterns > Observer',
+      text: 'How does the observer pattern decouple a subject from its listeners?',
+      isStale: false,
+      askedAt: '2026-12-01T10:03:00.000Z',
+      sources: [
+        {
+          chunkId: 815,
+          headingPath: ['Design Patterns', 'Observer'],
+          repo: 'namaste-frontend-system-design',
+          path: 'Design Patterns/Readme.md',
+          lines: { start: 60, end: 71 },
+          url: 'https://github.com/me/namaste-frontend-system-design/blob/abc/Design%20Patterns/Readme.md#L60-L71',
+          stillCurrent: true,
+        },
+      ],
+      attempt: null,
+    },
+  ],
+  timeline: [
+    {
+      id: 40,
+      sessionId: 'mcp-1',
+      client: 'claude-code',
+      source: 'mcp',
+      tool: 'start_session',
+      args: { roundType: 'lld' },
+      resultSummary: 'Interview 7 · Low-level design · 9 topics',
+      status: 'ok',
+      error: null,
+      latencyMs: 15,
+      createdAt: '2026-12-01T10:00:01.000Z',
+    },
+    {
+      id: 41,
+      sessionId: 'mcp-1',
+      client: 'claude-code',
+      source: 'mcp',
+      tool: 'next_question',
+      args: { interviewId: 7 },
+      resultSummary: 'Q1: Design Patterns > Singleton (1 note)',
+      status: 'ok',
+      error: null,
+      latencyMs: 22,
+      createdAt: '2026-12-01T10:00:10.000Z',
+    },
+  ],
+};
+
+/** GET /progress after a few interviews: two topics, one weak and due, one strong. */
+export const progress: ProgressResponse = {
+  totals: { interviews: 3, answers: 5, avgScore: 6.2, topicsPracticed: 2, dueNow: 1 },
+  topics: [
+    {
+      repo: 'namaste-frontend-system-design',
+      topic: 'Design Patterns > Singleton',
+      section: 'Design Patterns',
+      attempts: 2,
+      avgScore: 4,
+      lastScore: 4,
+      ease: 2.18,
+      intervalDays: 1,
+      dueAt: '2026-11-30T10:00:00.000Z',
+      lastReviewedAt: '2026-11-29T10:00:00.000Z',
+    },
+    {
+      repo: 'Some-Important-Concepts',
+      topic: 'Some Important Concepts > Bloom Filter',
+      section: 'Some Important Concepts',
+      attempts: 3,
+      avgScore: 8,
+      lastScore: 9,
+      ease: 2.6,
+      intervalDays: 6,
+      dueAt: '2099-01-01T10:00:00.000Z',
+      lastReviewedAt: '2026-11-30T10:00:00.000Z',
+    },
+  ],
+  heatmap: [
+    {
+      repo: 'Some-Important-Concepts',
+      section: 'Some Important Concepts',
+      avgScore: 8,
+      attempts: 3,
+      topics: 1,
+    },
+    {
+      repo: 'namaste-frontend-system-design',
+      section: 'Design Patterns',
+      avgScore: 4,
+      attempts: 2,
+      topics: 1,
+    },
+  ],
+  trend: [
+    { day: '2026-11-29', avgScore: 5, answers: 2 },
+    { day: '2026-11-30', avgScore: 7, answers: 3 },
+  ],
+};
+
+/** GET /progress before any interview. */
+export const emptyProgress: ProgressResponse = {
+  totals: { interviews: 0, answers: 0, avgScore: null, topicsPracticed: 0, dueNow: 0 },
+  topics: [],
+  heatmap: [],
+  trend: [],
+};

@@ -36,3 +36,17 @@ export function githubRepoUrl(url: string): string | null {
   const match = /^https:\/\/github\.com\/([^/]+)\/([^/]+?)(\.git)?\/?$/.exec(url);
   return match ? `https://github.com/${match[1] ?? ''}/${match[2] ?? ''}` : null;
 }
+
+/**
+ * When a topic is due for review, in words: "now" (overdue or due today), "tomorrow",
+ * "in 6 days". Counts calendar days in the browser's time zone.
+ * Example: formatDue('2026-12-07T10:00:00Z', new Date('2026-12-01T09:00:00Z')) -> "in 6 days"
+ */
+export function formatDue(iso: string, now: Date = new Date()): string {
+  const startOfDay = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((startOfDay(new Date(iso)) - startOfDay(now)) / 86_400_000);
+  if (days <= 0) return 'now';
+  if (days === 1) return 'tomorrow';
+  return `in ${String(days)} days`;
+}
