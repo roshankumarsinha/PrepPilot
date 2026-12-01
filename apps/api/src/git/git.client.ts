@@ -22,6 +22,20 @@ import { parseNameStatus, type FileChange } from './name-status';
 
 /** Runs a program and waits for it; `execFile` never goes through a shell, so paths cannot inject commands. */
 const run = promisify(execFile);
+
+/**
+ * Reads `git log --format=@@%cI --name-only` output (newest commit first) into
+ * path -> date of the newest commit that touched it.
+ */
+export function parseLastCommitDates(output: string): Map<string, Date> {
+  const dates = new Map<string, Date>();
+  let current: Date | null = null;
+  for (const line of output.split('\n')) {
+    if (line.startsWith('@@')) current = new Date(line.slice(2));
+    else if (line.trim() !== '' && current && !dates.has(line)) dates.set(line, current);
+  }
+  return dates;
+}
 /** Longest any git command may run (a first clone of a big repo can take a while). */
 const GIT_TIMEOUT_MS = 5 * 60_000;
 
@@ -76,6 +90,26 @@ export class GitClient {
   async diff(dir: string, from: string, to: string): Promise<FileChange[]> {
     const output = await this.git(dir, ['diff', '--name-status', '-z', '-M', from, to]);
     return parseNameStatus(output);
+  }
+
+  /**
+   * When each file was last changed: path -> date of the newest commit touching it, from ONE
+   * `git log` call. With `range`, only commits in from..to are read (an incremental sync).
+   * Example: { "README.md" -> 2026-11-30T10:12:00+05:30, "notes/a.md" -> 2026-11-02... }
+   */
+  async lastCommitDates(
+    dir: string,
+    range?: { from: string; to: string },
+  ): Promise<Map<string, Date>> {
+    const output = await this.git(dir, [
+      '-c',
+      'core.quotePath=false',
+      'log',
+      '--format=@@%cI',
+      '--name-only',
+      ...(range ? [`${range.from}..${range.to}`] : ['HEAD']),
+    ]);
+    return parseLastCommitDates(output);
   }
 
   /** Runs one git command (in `dir` when given) and returns what it printed. */
