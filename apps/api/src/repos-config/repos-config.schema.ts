@@ -8,6 +8,13 @@
  *   - name: NodeJs
  *     url: https://github.com/roshankumarsinha/NodeJs.git
  *     include: [impQuestionOnNodejs.txt]
+ *
+ * And under `rounds:` (Phase 4), which notes each mock-interview round asks from:
+ *   - name: lld
+ *     label: Low-level design
+ *     sources:
+ *       - repo: namaste-frontend-system-design
+ *         paths: [Design Patterns/, LLD/]
  */
 import { z } from 'zod';
 
@@ -35,7 +42,30 @@ export const RepoConfigSchema = z.object({
   codePairs: z.array(z.string().min(1)).default([]),
 });
 
-/** The whole repos.yaml file: optional `defaults:` plus the list of repos. */
+/**
+ * One source of a round: a repo, optionally limited to some folders or files.
+ * `paths` are prefixes of repo-relative paths (e.g. "Design Patterns/"); empty = the whole repo.
+ */
+const RoundSourceSchema = z.object({
+  repo: z.string().min(1),
+  paths: z.array(z.string().trim().min(1)).default([]),
+});
+
+/** One entry under `rounds:`: a mock-interview round type and the notes it asks from. */
+export const RoundConfigSchema = z.object({
+  /** Short id used by the tools and the slash command, e.g. "lld". */
+  name: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]*$/, 'use lowercase letters, digits and "-" (e.g. "lld")'),
+  /** Readable name shown in the web app, e.g. "Low-level design". */
+  label: z.string().min(1),
+  sources: z.array(RoundSourceSchema).min(1),
+});
+
+/** A round with its sources; what the interviewer works with. */
+export type RoundConfig = z.infer<typeof RoundConfigSchema>;
+
+/** The whole repos.yaml file: optional `defaults:`, the list of repos and the interview rounds. */
 export const ReposFileSchema = z
   .object({
     defaults: z
@@ -45,6 +75,7 @@ export const ReposFileSchema = z
       })
       .prefault({}),
     repos: z.array(RepoConfigSchema).min(1),
+    rounds: z.array(RoundConfigSchema).default([]),
   })
   .superRefine((file, ctx) => {
     const seen = new Set<string>();
@@ -58,6 +89,28 @@ export const ReposFileSchema = z
         });
       }
       seen.add(key);
+    });
+
+    // Every round needs a unique name and may only use repos listed above.
+    const roundNames = new Set<string>();
+    file.rounds.forEach((round, index) => {
+      if (roundNames.has(round.name)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rounds', index, 'name'],
+          message: `duplicate round name "${round.name}"`,
+        });
+      }
+      roundNames.add(round.name);
+      round.sources.forEach((source, sourceIndex) => {
+        if (!seen.has(source.repo.toLowerCase())) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['rounds', index, 'sources', sourceIndex, 'repo'],
+            message: `round "${round.name}" uses repo "${source.repo}", which is not in repos:`,
+          });
+        }
+      });
     });
   });
 

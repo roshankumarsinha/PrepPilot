@@ -2,7 +2,15 @@
  * The frame around every page: a sidebar with the navigation and a live-connection dot,
  * and the current page on the right. On small screens the sidebar becomes a top bar.
  */
-import { Activity, FolderGit2, LayoutDashboard, MessageSquare, Search } from 'lucide-react';
+import {
+  Activity,
+  FolderGit2,
+  GraduationCap,
+  LayoutDashboard,
+  MessageSquare,
+  Search,
+  TrendingUp,
+} from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useLiveEvents } from '../live/live-events-context';
@@ -13,6 +21,8 @@ const NAV = [
   { to: '/repos', label: 'Repos & Sync', icon: FolderGit2 },
   { to: '/search', label: 'Search', icon: Search },
   { to: '/ask', label: 'Ask', icon: MessageSquare },
+  { to: '/interview', label: 'Interview', icon: GraduationCap },
+  { to: '/progress', label: 'Progress', icon: TrendingUp },
   { to: '/activity', label: 'Activity', icon: Activity },
 ];
 

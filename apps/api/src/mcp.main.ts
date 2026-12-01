@@ -6,6 +6,9 @@
  * Run `pnpm build` first. Registration: `.mcp.json` at the repo root (Claude Code) or
  * claude_desktop_config.json (Claude Desktop); see the README.
  *
+ * It offers the note tools, the mock-interview tools and the `mock-interview` prompt (shown in
+ * Claude Code as /mcp__preppilot__mock-interview).
+ *
  * It shares nothing in memory with the API server: it reads the same Postgres, writes every
  * tool call to agent_events, and announces it with NOTIFY so the web app shows it live.
  * All logs go to stderr, because stdout carries the protocol.
@@ -15,6 +18,9 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NoteTools } from './agent-tools/note-tools';
 import { ToolCallRecorder } from './agent-tools/tool-call-recorder';
+import { InterviewService } from './interview/interview.service';
+import { InterviewTools } from './interview/interview-tools';
+import { mockInterviewMcpPrompt } from './interview/mock-interview-prompt';
 import { createMcpServer } from './mcp/create-mcp-server';
 import { McpModule } from './mcp/mcp.module';
 import { StderrLogger } from './mcp/stderr-logger';
@@ -26,7 +32,11 @@ async function main(): Promise<void> {
   const app = await NestFactory.createApplicationContext(McpModule);
   app.enableShutdownHooks();
 
-  const server = createMcpServer(app.get(NoteTools).all(), app.get(ToolCallRecorder));
+  const server = createMcpServer(
+    [...app.get(NoteTools).all(), ...app.get(InterviewTools).all()],
+    app.get(ToolCallRecorder),
+    [mockInterviewMcpPrompt(app.get(InterviewService))],
+  );
   await server.connect(new StdioServerTransport());
 
   // When Claude closes the connection, close the database pool and exit cleanly.

@@ -8,21 +8,14 @@
  * Example row: 10:42:07  search_notes  { query: "consistent hashing" }
  *              "8 results, top: Consistency in System Design"  92 ms  ok
  */
-import type { AgentEvent } from '@preppilot/shared';
-import { Bot, CircleCheck, CircleX } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Bot } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAgentEvents } from '../api/queries';
-import { formatArgs, groupBySession } from '../lib/activity';
+import { ToolCallRow } from '../components/ToolCallRow';
+import { groupBySession } from '../lib/activity';
+import { clientName } from '../lib/clients';
 import { formatRelativeTime } from '../lib/format';
 import { useLiveEvents } from '../live/live-events-context';
-
-/** Readable names for the programs that call the tools. */
-const CLIENT_NAMES: Record<string, string> = {
-  'claude-code': 'Claude Code',
-  'claude-ai': 'Claude Desktop',
-  'preppilot-web': 'Ask page (Claude API)',
-};
 
 /** The Activity page (see the header). */
 export function ActivityPage() {
@@ -59,7 +52,7 @@ export function ActivityPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Bot aria-hidden className="size-4" />
-              {CLIENT_NAMES[session.client ?? ''] ?? session.client ?? 'Unknown client'}
+              {clientName(session.client)}
             </CardTitle>
             <CardDescription>
               {session.calls.length} {session.calls.length === 1 ? 'call' : 'calls'} · last{' '}
@@ -69,47 +62,12 @@ export function ActivityPage() {
           <CardContent>
             <ol className="divide-y">
               {session.calls.map((call) => (
-                <CallRow key={call.id} call={call} />
+                <ToolCallRow key={call.id} call={call} />
               ))}
             </ol>
           </CardContent>
         </Card>
       ))}
     </div>
-  );
-}
-
-/** One tool call: time, tool, arguments, result (or error), duration, status. */
-function CallRow({ call }: { call: AgentEvent }) {
-  return (
-    <li className="grid grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-1 py-2 text-sm">
-      <time
-        className="text-muted-foreground font-mono text-xs tabular-nums"
-        dateTime={call.createdAt}
-      >
-        {new Date(call.createdAt).toLocaleTimeString()}
-      </time>
-      <div className="min-w-0 space-y-0.5">
-        <p className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="font-mono">
-            {call.tool}
-          </Badge>
-          <code className="text-muted-foreground truncate font-mono text-xs">
-            {formatArgs(call.args)}
-          </code>
-        </p>
-        <p className={call.status === 'error' ? 'text-destructive' : 'text-muted-foreground'}>
-          {call.status === 'error' ? call.error : call.resultSummary}
-        </p>
-      </div>
-      <span className="text-muted-foreground flex items-center gap-1 text-xs tabular-nums whitespace-nowrap">
-        {call.latencyMs} ms
-        {call.status === 'ok' ? (
-          <CircleCheck aria-label="ok" className="size-4 text-emerald-600" />
-        ) : (
-          <CircleX aria-label="error" className="text-destructive size-4" />
-        )}
-      </span>
-    </li>
   );
 }

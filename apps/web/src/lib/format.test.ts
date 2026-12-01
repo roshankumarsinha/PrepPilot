@@ -1,6 +1,6 @@
 /** TEST: the formatting helpers used across the pages. */
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatRelativeTime, githubRepoUrl, shortSha } from './format';
+import { formatDue, formatDuration, formatRelativeTime, githubRepoUrl, shortSha } from './format';
 
 describe('formatDuration', () => {
   it.each([
@@ -35,5 +35,20 @@ describe('shortSha and githubRepoUrl', () => {
       'https://github.com/roshan/DSA',
     );
     expect(githubRepoUrl('/tmp/local')).toBeNull();
+  });
+});
+
+describe('formatDue', () => {
+  // Local times, so the day boundaries match the browser's time zone in any test environment.
+  const now = new Date(2026, 11, 1, 9, 0);
+
+  it('says "now" for overdue topics and topics due today', () => {
+    expect(formatDue(new Date(2026, 10, 28, 9, 0).toISOString(), now)).toBe('now');
+    expect(formatDue(new Date(2026, 11, 1, 23, 0).toISOString(), now)).toBe('now');
+  });
+
+  it('counts calendar days ahead', () => {
+    expect(formatDue(new Date(2026, 11, 2, 1, 0).toISOString(), now)).toBe('tomorrow');
+    expect(formatDue(new Date(2026, 11, 7, 10, 0).toISOString(), now)).toBe('in 6 days');
   });
 });

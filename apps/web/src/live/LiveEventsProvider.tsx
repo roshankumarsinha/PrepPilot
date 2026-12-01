@@ -4,9 +4,9 @@
  * Why at the top of the app: the sync progress must survive moving between pages. Start a
  * sync on "Repos & Sync", open "Search", come back: the progress is still there.
  *
- * It also adds each tool call by Claude to the activity feed as it happens, and refreshes data
- * when something finishes, so the repo table, the dashboard numbers
- * and the sync log update by themselves.
+ * It also adds each tool call by Claude to the activity feed as it happens, refreshes an open
+ * interview at every step, and refreshes data when something finishes, so the repo table, the
+ * dashboard numbers and the sync log update by themselves.
  */
 import { AppEventSchema, type AgentEvent } from '@preppilot/shared';
 import { useQueryClient } from '@tanstack/react-query';
@@ -43,6 +43,12 @@ export function LiveEventsProvider({ children }: { children: ReactNode }) {
         queryClient.current.setQueryData<AgentEvent[]>(queryKeys.agentEvents, (old) =>
           old?.some((e) => e.id === call.id) ? old : [call, ...(old ?? [])],
         );
+      }
+      // An interview changed, or a sync made old questions out of date: refetch interviews
+      // (the list and any open one) and the progress numbers.
+      if (parsed.data.type === 'interview.updated' || parsed.data.type === 'questions.stale') {
+        void queryClient.current.invalidateQueries({ queryKey: queryKeys.interviews });
+        void queryClient.current.invalidateQueries({ queryKey: queryKeys.progress });
       }
       if (['sync.repo.finished', 'sync.finished', 'videos.finished'].includes(parsed.data.type)) {
         void refresh.current();

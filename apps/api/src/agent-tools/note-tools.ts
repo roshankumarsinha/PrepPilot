@@ -7,8 +7,8 @@
  *   list_topics        see what the notes cover before searching
  *   get_changes_since  see which notes were added or changed recently
  *
- * Every tool is read-only: nothing Claude reads (including text inside the notes) can make
- * it change data.
+ * Every tool here is read-only: nothing Claude reads (including text inside the notes) can make
+ * it change data. (The interview tools, which do store answers, are in interview/interview-tools.ts.)
  */
 import { Injectable } from '@nestjs/common';
 import { SearchKindSchema, SearchModeSchema, type SearchResult } from '@preppilot/shared';
@@ -20,8 +20,8 @@ import type { AgentTool, ToolOutput } from './agent-tool';
 
 /** Thrown for a bad argument Claude can fix (e.g. an unreadable date); shown to Claude as-is. */
 export class ToolInputError extends Error {
-  /** Shown in logs and stack traces as the error's type. */
-  override readonly name = 'ToolInputError';
+  /** Shown in logs and stack traces as the error's type (subclasses use their own name). */
+  override readonly name: string = 'ToolInputError';
 }
 
 /** Arguments of search_notes. Example: { query: "consistent hashing", repo: "DSA", limit: 5 }. */

@@ -164,7 +164,7 @@ describe('MCP server as a separate process over stdio (e2e)', () => {
       execFileSync('pnpm', ['exec', 'nest', 'build'], { cwd: apiRoot, stdio: 'ignore' });
   }, 120_000);
 
-  it('starts from "/" (like Claude Desktop), completes the handshake and lists the tools', async () => {
+  it('starts from "/" (like Claude Desktop), completes the handshake and lists the tools and prompt', async () => {
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [entry],
@@ -180,7 +180,9 @@ describe('MCP server as a separate process over stdio (e2e)', () => {
     await client.connect(transport);
     try {
       expect(client.getServerVersion()?.name).toBe('preppilot');
-      expect((await client.listTools()).tools).toHaveLength(4);
+      // 4 note tools + 5 interview tools, and the mock-interview prompt.
+      expect((await client.listTools()).tools).toHaveLength(9);
+      expect((await client.listPrompts()).prompts.map((p) => p.name)).toEqual(['mock-interview']);
     } finally {
       await client.close();
     }

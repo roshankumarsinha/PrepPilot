@@ -10,6 +10,7 @@
  *   3. for each file: cut into chunks, compare fingerprints with what is stored,
  *      embed ONLY new chunks, save
  *   4. remember the new commit and write a row in sync_runs (the logbook)
+ *   5. after every repo: mark interview questions whose notes changed as out of date (Phase 4)
  *
  * Example (your Phase 1 test):
  *   you added one bullet to "Key Properties" and pushed
@@ -132,6 +133,7 @@ export class SyncService {
         await this.publishFinished(result);
         results.push(result);
       }
+      await this.markStaleQuestions();
       await this.events.publish({
         type: 'sync.finished',
         repos: results.length,
@@ -140,6 +142,22 @@ export class SyncService {
       return results;
     } finally {
       await held.release();
+    }
+  }
+
+  /**
+   * After the notes changed, flags interview questions built from text that is no longer there
+   * and tells the web app. A failure here is logged, never fails the sync.
+   */
+  private async markStaleQuestions(): Promise<void> {
+    try {
+      const count = await this.index.markStaleQuestions();
+      if (count > 0) {
+        this.logger.log(`${String(count)} interview questions are now out of date`);
+        await this.events.publish({ type: 'questions.stale', count });
+      }
+    } catch (error) {
+      this.logger.warn(`Could not check for out-of-date questions: ${(error as Error).message}`);
     }
   }
 

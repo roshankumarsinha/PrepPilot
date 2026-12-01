@@ -50,7 +50,7 @@ export class ToolCallRecorder {
       failure = `Invalid input for ${tool.name}: ${z.prettifyError(parsed.error)}`;
     } else {
       try {
-        output = await tool.run(parsed.data);
+        output = await tool.run(parsed.data, context);
       } catch (error) {
         failure = describe(error);
         if (!(error instanceof ToolInputError) && !(error instanceof ChunkNotFoundError)) {

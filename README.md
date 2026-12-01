@@ -112,7 +112,8 @@ in the web app too.
 
 ## Claude: MCP server and the Ask page
 
-PrepPilot gives Claude four read-only tools over your notes:
+PrepPilot gives Claude four read-only tools over your notes (plus the interview tools, see
+[Mock interviews](#mock-interviews)):
 
 | Tool                | What Claude uses it for                                              |
 | ------------------- | -------------------------------------------------------------------- |
@@ -169,6 +170,60 @@ Ollama must be running.
 | `GET /changes?since=` | Notes edited since a date (`2026-11-25`) or span (`7 days`) |
 | `GET /ask/status`     | Whether the in-app agent is configured                      |
 | `POST /ask`           | Ask the in-app agent (needs `ANTHROPIC_API_KEY`)            |
+
+## Mock interviews
+
+Claude interviews you on your own notes, one question at a time, scores each answer from 0 to
+10 with feedback and GitHub links, and schedules each topic for review (spaced repetition,
+simple SM-2). The web app follows along live.
+
+**Start one in Claude Code** (from the PrepPilot folder, after `pnpm build`):
+
+```
+/mcp__preppilot__mock-interview lld
+/mcp__preppilot__mock-interview hld caching
+```
+
+The first argument is the round; the second, optional, narrows it to topics whose name or file
+contains that text. Without arguments Claude asks which round you want. Say "stop" at any time;
+a round is about 5 questions (10 minutes).
+
+**Rounds** are defined in `repos.yaml` under `rounds:`: each lists the repos (and, optionally,
+folders) its questions come from. Edits apply to the next interview, no restart needed.
+
+```yaml
+rounds:
+  - name: lld
+    label: Low-level design
+    sources:
+      - repo: namaste-frontend-system-design
+        paths: [Design Patterns/, LLD/]
+```
+
+**How it works:**
+
+| Tool            | What Claude uses it for                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| `start_session` | Start a round; returns the 0-10 rubric for that round type               |
+| `next_question` | Pick a topic (due and weak topics first) and get the notes behind it     |
+| `ask_question`  | Save the exact question before asking it (it appears in the web app now) |
+| `record_answer` | Save your answer, the score and the feedback; schedule the next review   |
+| `end_session`   | Close the interview and sum it up                                        |
+
+- A **topic** is a section of a note (its first two heading levels), e.g.
+  _Design Patterns > Singleton_. A score of 4 or less brings it back tomorrow; good scores push
+  it out to 6 days, then further each time.
+- Each question remembers the exact chunks (and their hashes) it was built from. When a sync
+  changes those notes, the question is marked **out of date** on the Interview page.
+- **Interview** page: the transcript, the notes each question came from, and every tool call.
+  **Progress** page: a weak-topic heatmap, the score trend, and what is due for review.
+
+| Endpoint                 | What it does                                               |
+| ------------------------ | ---------------------------------------------------------- |
+| `GET /interviews`        | Latest interviews with their scores                        |
+| `GET /interviews/:id`    | One interview: questions, answers, sources, tool calls     |
+| `GET /interviews/rounds` | The rounds in `repos.yaml` and how many topics each has    |
+| `GET /progress`          | Spaced-repetition state per topic, heatmap and score trend |
 
 ## Scripts
 

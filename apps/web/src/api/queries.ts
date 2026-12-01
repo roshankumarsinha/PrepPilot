@@ -9,7 +9,11 @@ import {
   AskResponseSchema,
   AskStatusSchema,
   IndexStatsSchema,
+  InterviewDetailSchema,
+  InterviewSummarySchema,
+  ProgressResponseSchema,
   RepoSummarySchema,
+  RoundSchema,
   SearchResponseSchema,
   SyncRunSchema,
   SyncStartedSchema,
@@ -27,7 +31,46 @@ export const queryKeys = {
   search: (params: SearchParams) => ['search', params] as const,
   agentEvents: ['agent-events'] as const,
   askStatus: ['ask-status'] as const,
+  /** Every interview query starts with this, so one refresh covers the list and each interview. */
+  interviews: ['interviews'] as const,
+  interview: (id: number) => ['interviews', id] as const,
+  rounds: ['rounds'] as const,
+  progress: ['progress'] as const,
 };
+
+/** The latest mock interviews, newest first (GET /interviews). */
+export function useInterviews() {
+  return useQuery({
+    queryKey: queryKeys.interviews,
+    queryFn: ({ signal }) =>
+      getJson('/interviews?limit=50', InterviewSummarySchema.array(), signal),
+  });
+}
+
+/** One whole interview: transcript, sources and tool calls (GET /interviews/:id). */
+export function useInterview(id: number | null) {
+  return useQuery({
+    queryKey: queryKeys.interview(id ?? 0),
+    queryFn: ({ signal }) => getJson(`/interviews/${String(id)}`, InterviewDetailSchema, signal),
+    enabled: id !== null,
+  });
+}
+
+/** The interview rounds from repos.yaml (GET /interviews/rounds). */
+export function useRounds() {
+  return useQuery({
+    queryKey: queryKeys.rounds,
+    queryFn: ({ signal }) => getJson('/interviews/rounds', RoundSchema.array(), signal),
+  });
+}
+
+/** Spaced-repetition state, heatmap and score trend (GET /progress). */
+export function useProgress() {
+  return useQuery({
+    queryKey: queryKeys.progress,
+    queryFn: ({ signal }) => getJson('/progress', ProgressResponseSchema, signal),
+  });
+}
 
 /** The latest tool calls by Claude (GET /agent-events); new ones are added live. */
 export function useAgentEvents() {

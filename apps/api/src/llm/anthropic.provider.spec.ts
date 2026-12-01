@@ -2,7 +2,7 @@
 import { Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { FakeAnthropic } from '../../test/fake-anthropic';
-import type { AgentTool } from '../agent-tools/agent-tool';
+import type { AgentTool, CallContext } from '../agent-tools/agent-tool';
 import { testEnv } from '../testing/test-env';
 import { AnthropicProvider, MAX_STEPS } from './anthropic.provider';
 import { LlmUnavailableError } from './llm.provider';
@@ -16,6 +16,8 @@ const searchTool: AgentTool = {
   run: () =>
     Promise.resolve({ text: '1. Bloom Filter — https://github.com/x', summary: '1 result' }),
 };
+/** Who the tests' tool calls come from. */
+const CONTEXT: CallContext = { sessionId: 's1', client: 'preppilot-web', source: 'claude-api' };
 /** A fake API key that turns the provider on (it never reaches a real server). */
 const KEY = 'sk-ant-test-secret';
 
@@ -43,7 +45,7 @@ describe('AnthropicProvider', () => {
       fake.asClient(),
     );
     const runTool = jest.fn((tool: AgentTool, input: unknown) =>
-      tool.run(input as never).then((o) => o.text),
+      tool.run(input as never, CONTEXT).then((o) => o.text),
     );
 
     const answer = await provider.answer('How do bloom filters work?', [searchTool], runTool);
@@ -91,7 +93,7 @@ describe('AnthropicProvider', () => {
     await new AnthropicProvider(testEnv({ ANTHROPIC_API_KEY: KEY }), fake.asClient()).answer(
       'q',
       [searchTool],
-      (tool, input) => tool.run(input as never).then((o) => o.text),
+      (tool, input) => tool.run(input as never, CONTEXT).then((o) => o.text),
     );
 
     expect(logged.length).toBeGreaterThan(0);

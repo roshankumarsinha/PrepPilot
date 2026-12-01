@@ -2,16 +2,18 @@
  * DASHBOARD: what is indexed, how fresh it is, and whether everything is running.
  *
  * Shows: 4 numbers (repos, note chunks, videos, last sync), chunks per repo as bars, the
- * latest syncs, and the system health card. Updates by itself when a sync finishes.
+ * latest syncs, your weakest interview topics, and the system health card. Updates by itself
+ * when a sync finishes or an interview records an answer.
  */
 import { Clock, Database, FolderGit2, Video } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useRepos, useStats, useSyncRuns } from '../api/queries';
+import { useProgress, useRepos, useStats, useSyncRuns } from '../api/queries';
 import { HealthCard } from '../components/HealthCard';
 import { StatCard } from '../components/StatCard';
 import { RunStatusBadge } from '../components/SyncProgressPanel';
+import { TopicList } from '../components/TopicList';
 import { formatRelativeTime } from '../lib/format';
 
 /** The Dashboard page (see the header). */
@@ -19,6 +21,7 @@ export function DashboardPage() {
   const stats = useStats();
   const repos = useRepos();
   const runs = useSyncRuns(5);
+  const progress = useProgress();
 
   return (
     <div className="space-y-6">
@@ -116,6 +119,24 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Weakest topics</CardTitle>
+          <CardDescription>
+            From your mock interviews ·{' '}
+            <Link to="/progress" className="underline-offset-4 hover:underline">
+              See Progress
+            </Link>
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TopicList
+            topics={(progress.data?.topics ?? []).slice(0, 5)}
+            empty="No interview answers yet. Run /mcp__preppilot__mock-interview in Claude Code."
+          />
+        </CardContent>
+      </Card>
 
       <HealthCard />
     </div>
