@@ -2,8 +2,9 @@
  * Shapes for the agent side of PrepPilot (Phase 3): the four note tools, the tool-call log
  * (activity feed), and the in-app "Ask" feature.
  *
- * The same four tools are used by Claude Code / Claude Desktop (through the MCP server) and,
- * when ANTHROPIC_API_KEY is set, by the in-app agent (through the Claude API).
+ * The four note tools are used by Claude Code / Claude Desktop (through the MCP server) and,
+ * when ANTHROPIC_API_KEY is set, by the in-app agent (through the Claude API). The tool-call
+ * log also holds the mock-interview tool calls (Phase 4, see interview.ts).
  */
 import { z } from 'zod';
 import { SearchSourceSchema } from './search.js';
@@ -26,6 +27,7 @@ export const AgentEventSchema = z.object({
   /** The program that called, e.g. "claude-code", "claude-ai" (Desktop) or "preppilot-web". */
   client: z.string().nullable(),
   source: AgentSourceSchema,
+  /** The tool's name, e.g. "search_notes" or "record_answer". */
   tool: z.string(),
   args: z.record(z.string(), z.unknown()),
   resultSummary: z.string().nullable(),
