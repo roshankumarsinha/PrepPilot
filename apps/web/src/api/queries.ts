@@ -5,6 +5,9 @@
  * e.g. when a sync finishes: queryKeys.repos, queryKeys.stats and queryKeys.syncRuns.
  */
 import {
+  AgentEventSchema,
+  AskResponseSchema,
+  AskStatusSchema,
   IndexStatsSchema,
   RepoSummarySchema,
   SearchResponseSchema,
@@ -22,7 +25,32 @@ export const queryKeys = {
   repos: ['repos'] as const,
   syncRuns: ['sync-runs'] as const,
   search: (params: SearchParams) => ['search', params] as const,
+  agentEvents: ['agent-events'] as const,
+  askStatus: ['ask-status'] as const,
 };
+
+/** The latest tool calls by Claude (GET /agent-events); new ones are added live. */
+export function useAgentEvents() {
+  return useQuery({
+    queryKey: queryKeys.agentEvents,
+    queryFn: ({ signal }) => getJson('/agent-events?limit=200', AgentEventSchema.array(), signal),
+  });
+}
+
+/** Whether the in-app agent can be used (it needs ANTHROPIC_API_KEY in .env). */
+export function useAskStatus() {
+  return useQuery({
+    queryKey: queryKeys.askStatus,
+    queryFn: ({ signal }) => getJson('/ask/status', AskStatusSchema, signal),
+  });
+}
+
+/** Asks the in-app agent one question (POST /ask). */
+export function useAsk() {
+  return useMutation({
+    mutationFn: (question: string) => postJson('/ask', AskResponseSchema, { question }),
+  });
+}
 
 /** Dashboard numbers (GET /stats). */
 export function useStats() {

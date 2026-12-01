@@ -1,5 +1,6 @@
 /** TEST HELPER: ready-made API answers for web tests. */
 import type {
+  AgentEvent,
   HealthResponse,
   IndexStats,
   RepoSummary,
@@ -145,3 +146,33 @@ export const searchResponse: SearchResponse = {
     },
   ],
 };
+
+/** A GET /agent-events answer: one Claude Code session with a search and a chunk read. */
+export const agentEvents: AgentEvent[] = [
+  {
+    id: 2,
+    sessionId: 'session-1',
+    client: 'claude-code',
+    source: 'mcp',
+    tool: 'get_chunk',
+    args: { chunkId: 771 },
+    resultSummary: 'Backend System Design > Consistency in System Design (420 chars)',
+    status: 'ok',
+    error: null,
+    latencyMs: 12,
+    createdAt: '2026-11-30T10:00:05.000Z',
+  },
+  {
+    id: 1,
+    sessionId: 'session-1',
+    client: 'claude-code',
+    source: 'mcp',
+    tool: 'search_notes',
+    args: { query: 'consistent hashing' },
+    resultSummary: '8 results, top: Backend System Design > Consistency in System Design',
+    status: 'ok',
+    error: null,
+    latencyMs: 92,
+    createdAt: '2026-11-30T10:00:00.000Z',
+  },
+];

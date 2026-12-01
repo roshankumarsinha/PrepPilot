@@ -4,13 +4,15 @@
  * Why at the top of the app: the sync progress must survive moving between pages. Start a
  * sync on "Repos & Sync", open "Search", come back: the progress is still there.
  *
- * It also refreshes data when something finishes, so the repo table, the dashboard numbers
+ * It also adds each tool call by Claude to the activity feed as it happens, and refreshes data
+ * when something finishes, so the repo table, the dashboard numbers
  * and the sync log update by themselves.
  */
-import { AppEventSchema } from '@preppilot/shared';
+import { AppEventSchema, type AgentEvent } from '@preppilot/shared';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { API_BASE } from '../api/client';
-import { useRefreshIndexData } from '../api/queries';
+import { queryKeys, useRefreshIndexData } from '../api/queries';
 import { LiveEventsContext } from './live-events-context';
 import { applyEvent, initialSyncProgress } from './sync-progress';
 
@@ -20,6 +22,7 @@ export function LiveEventsProvider({ children }: { children: ReactNode }) {
   const [sync, dispatch] = useReducer(applyEvent, initialSyncProgress);
   // Kept in a ref so the connection below is opened once, not on every render.
   const refresh = useRef(useRefreshIndexData());
+  const queryClient = useRef(useQueryClient());
 
   useEffect(() => {
     // EventSource reconnects by itself if the API restarts.
@@ -34,6 +37,13 @@ export function LiveEventsProvider({ children }: { children: ReactNode }) {
       const parsed = AppEventSchema.safeParse(safeJson(message.data));
       if (!parsed.success) return;
       dispatch(parsed.data);
+      // A tool call by Claude: put it at the top of the activity feed, no refetch needed.
+      if (parsed.data.type === 'agent.tool_called') {
+        const call = parsed.data.event;
+        queryClient.current.setQueryData<AgentEvent[]>(queryKeys.agentEvents, (old) =>
+          old?.some((e) => e.id === call.id) ? old : [call, ...(old ?? [])],
+        );
+      }
       if (['sync.repo.finished', 'sync.finished', 'videos.finished'].includes(parsed.data.type)) {
         void refresh.current();
       }

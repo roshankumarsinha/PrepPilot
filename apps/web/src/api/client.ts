@@ -35,19 +35,25 @@ export async function getJson<T>(
   return request(path, schema, { signal });
 }
 
-/** POST to an API path (no body) and check the answer. Example: postJson("/sync", SyncStartedSchema). */
-export async function postJson<T>(path: string, schema: z.ZodType<T>): Promise<T> {
-  return request(path, schema, { method: 'POST' });
+/**
+ * POST to an API path (with an optional JSON body) and check the answer.
+ * Example: postJson("/sync", SyncStartedSchema); postJson("/ask", AskResponseSchema, { question }).
+ */
+export async function postJson<T>(path: string, schema: z.ZodType<T>, body?: unknown): Promise<T> {
+  return request(
+    path,
+    schema,
+    body === undefined ? { method: 'POST' } : { method: 'POST', body: JSON.stringify(body) },
+  );
 }
 
 /** Sends the request and turns every failure into an ApiError with a readable message. */
 async function request<T>(path: string, schema: z.ZodType<T>, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      headers: { Accept: 'application/json' },
-    });
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+    response = await fetch(`${API_BASE}${path}`, { ...init, headers });
   } catch (error) {
     if (init.signal?.aborted) throw error;
     throw new ApiError('Could not reach the API. Is `pnpm dev` running?', 0);
