@@ -6,7 +6,7 @@ See [`docs/PLAN.md`](docs/PLAN.md) for the full build plan.
 
 ## Stack
 
-- **`apps/api`**: NestJS + TypeScript (REST API, notes sync; later the MCP server)
+- **`apps/api`**: NestJS + TypeScript (REST API, notes sync, MCP server)
 - **`apps/web`**: React + Vite + TypeScript, TanStack Query, Tailwind CSS
 - **`packages/shared`**: types and Zod schemas used by both apps
 - **Postgres 16 + pgvector** in Docker; Drizzle ORM
@@ -109,6 +109,66 @@ in the web app too.
 | `GET /search?q=...&mode=hybrid` | Search (`mode`: hybrid, vector, keyword; `kind`: all, notes, videos; `repo`, `pathPrefix`, `limit`) |
 | `GET /events`                   | Live events (Server-Sent Events)                                                                    |
 | `GET /stats`                    | Dashboard numbers                                                                                   |
+
+## Claude: MCP server and the Ask page
+
+PrepPilot gives Claude four read-only tools over your notes:
+
+| Tool                | What Claude uses it for                                              |
+| ------------------- | -------------------------------------------------------------------- |
+| `search_notes`      | Find the chunks that answer a question (hybrid search, GitHub links) |
+| `get_chunk`         | Read one chunk in full, then the next or previous one                |
+| `list_topics`       | See which repos and sections exist before searching                  |
+| `get_changes_since` | Notes edited since a date or span ("7 days"), from git commit dates  |
+
+The same tool definitions are used in two ways:
+
+- **Claude Code / Claude Desktop (no API key, no cost):** through the MCP server
+  `apps/api/dist/mcp.main.js` (stdio). Build it first with `pnpm build`.
+- **The web app's Ask page (optional):** set `ANTHROPIC_API_KEY` in `.env` and restart the
+  API. The in-app agent runs the tool loop with the Claude API (`claude-opus-5-5` by default,
+  see `ANTHROPIC_MODEL` / `ANTHROPIC_EFFORT`). Without a key, the Ask page explains MCP instead.
+
+Every tool call, from either side, is stored in `agent_events` and shown live on the
+**Activity** page (Postgres `NOTIFY` -> API -> Server-Sent Events).
+
+### Connect Claude Code
+
+The repo includes `.mcp.json`. After `pnpm build`, run `claude` in the PrepPilot folder and
+approve the `preppilot` server when asked (`/mcp` shows its status). To use it from any folder:
+
+```sh
+claude mcp add --scope user preppilot -- node /absolute/path/to/PrepPilot/apps/api/dist/mcp.main.js
+```
+
+### Connect Claude Desktop
+
+Add this to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), then
+restart Claude Desktop. Use absolute paths: Claude Desktop does not see your shell's `PATH`,
+so give the full path to `node` (`which node` prints it).
+
+```json
+{
+  "mcpServers": {
+    "preppilot": {
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/PrepPilot/apps/api/dist/mcp.main.js"]
+    }
+  }
+}
+```
+
+The server finds the repo's `.env` by itself, wherever it is started from. Postgres and
+Ollama must be running.
+
+| Endpoint              | What it does                                                |
+| --------------------- | ----------------------------------------------------------- |
+| `GET /agent-events`   | Recent tool calls (the Activity page)                       |
+| `GET /chunks/:id`     | One chunk in full, with its neighbours                      |
+| `GET /topics?repo=`   | What the notes cover                                        |
+| `GET /changes?since=` | Notes edited since a date (`2026-11-25`) or span (`7 days`) |
+| `GET /ask/status`     | Whether the in-app agent is configured                      |
+| `POST /ask`           | Ask the in-app agent (needs `ANTHROPIC_API_KEY`)            |
 
 ## Scripts
 
