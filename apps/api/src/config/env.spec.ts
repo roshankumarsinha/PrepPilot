@@ -18,6 +18,9 @@ describe('parseEnv', () => {
       DATA_DIR: '/work/preppilot/data/repos',
       SYNC_SCHEDULE_ENABLED: true,
       SYNC_CRON: '*/15 * * * *',
+      ANTHROPIC_API_KEY: undefined,
+      ANTHROPIC_MODEL: 'claude-opus-5-5',
+      ANTHROPIC_EFFORT: 'medium',
     });
   });
 
@@ -29,6 +32,23 @@ describe('parseEnv', () => {
     const env = parseEnv({ DATABASE_URL, PORT: '4000', SYNC_SCHEDULE_ENABLED: 'false' }, ROOT);
     expect(env.PORT).toBe(4000);
     expect(env.SYNC_SCHEDULE_ENABLED).toBe(false);
+  });
+
+  it('treats an empty ANTHROPIC_API_KEY as not set', () => {
+    expect(
+      parseEnv({ DATABASE_URL, ANTHROPIC_API_KEY: '' }, ROOT).ANTHROPIC_API_KEY,
+    ).toBeUndefined();
+  });
+
+  it('never repeats the API key in a configuration error', () => {
+    const secret = 'sk-ant-secret-value';
+    try {
+      parseEnv({ ANTHROPIC_API_KEY: secret, ANTHROPIC_EFFORT: 'extreme' }, ROOT);
+      throw new Error('expected parseEnv to fail');
+    } catch (error) {
+      expect((error as Error).message).toMatch(/ANTHROPIC_EFFORT/);
+      expect((error as Error).message).not.toContain(secret);
+    }
   });
 
   it('rejects a missing DATABASE_URL', () => {

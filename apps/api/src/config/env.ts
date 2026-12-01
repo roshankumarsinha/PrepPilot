@@ -32,6 +32,17 @@ const EnvSchema = z.object({
   SYNC_SCHEDULE_ENABLED: z.stringbool().default(true),
   /** Cron expression for the automatic sync; every 15 minutes by default. */
   SYNC_CRON: z.string().min(1).default('*/15 * * * *'),
+
+  /**
+   * Optional. When set, the web app's Ask page answers questions through the Claude API.
+   * Without it everything else still works, and Claude Code / Desktop use the MCP server.
+   * An empty value (ANTHROPIC_API_KEY=) counts as not set. Never logged.
+   */
+  ANTHROPIC_API_KEY: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).optional()),
+  /** Claude model for the in-app agent. */
+  ANTHROPIC_MODEL: z.string().min(1).default('claude-opus-5-5'),
+  /** How hard the in-app agent thinks: more effort is slower and uses more tokens. */
+  ANTHROPIC_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
 });
 
 /** The validated settings, with paths already made absolute. Inject it with `@Inject(ENV)`. */
