@@ -1,11 +1,17 @@
 /**
- * TEST: checks repos.yaml validation, and that the real rules pick exactly the agreed READMEs.
+ * TEST: checks repos.yaml validation, that the real rules pick exactly the agreed READMEs, and
+ * that the interview rounds (`rounds:`) are read and checked.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findProjectRoot } from '../common/project-root';
 import { createFileMatcher } from './file-matcher';
-import { parseReposConfig, repoConfigHash, ReposConfigError } from './repos-config.loader';
+import {
+  parseReposConfig,
+  parseRoundsConfig,
+  repoConfigHash,
+  ReposConfigError,
+} from './repos-config.loader';
 
 /** The smallest valid repos.yaml: one repo with only the required fields. */
 const minimal = `
@@ -151,5 +157,63 @@ describe('repos.yaml rules for namaste-frontend-system-design', () => {
 
   it('never indexes HLD, testing or the top-level README', () => {
     expect(indexed.filter((f) => /^(HLD|testing)\//.test(f) || f === 'README.md')).toEqual([]);
+  });
+});
+
+describe('parseRoundsConfig', () => {
+  it('reads rounds and defaults a source without paths to the whole repo', () => {
+    expect(
+      parseRoundsConfig(`${minimal}
+rounds:
+  - name: lld
+    label: Low-level design
+    sources:
+      - repo: notes
+        paths: [Design Patterns/]
+  - name: dsa
+    label: DSA
+    sources:
+      - repo: Notes
+`),
+    ).toEqual([
+      {
+        name: 'lld',
+        label: 'Low-level design',
+        sources: [{ repo: 'notes', paths: ['Design Patterns/'] }],
+      },
+      { name: 'dsa', label: 'DSA', sources: [{ repo: 'Notes', paths: [] }] },
+    ]);
+  });
+
+  it('has no rounds when the section is missing', () => {
+    expect(parseRoundsConfig(minimal)).toEqual([]);
+  });
+
+  it('rejects rounds that use unknown repos, repeat a name or have an unsafe name', () => {
+    const invalid = (rounds: string) => () => parseRoundsConfig(`${minimal}\nrounds:\n${rounds}`);
+    expect(invalid('  - name: lld\n    label: L\n    sources: [{ repo: Missing }]')).toThrow(
+      /round "lld" uses repo "Missing", which is not in repos:/,
+    );
+    expect(
+      invalid(
+        '  - name: lld\n    label: A\n    sources: [{ repo: Notes }]\n  - name: lld\n    label: B\n    sources: [{ repo: Notes }]',
+      ),
+    ).toThrow(/duplicate round name "lld"/);
+    expect(invalid('  - name: Low Level\n    label: L\n    sources: [{ repo: Notes }]')).toThrow(
+      ReposConfigError,
+    );
+  });
+
+  it('accepts the real repos.yaml rounds', () => {
+    const text = readFileSync(join(findProjectRoot(), 'repos.yaml'), 'utf8');
+    expect(parseRoundsConfig(text).map((r) => r.name)).toEqual([
+      'lld',
+      'hld',
+      'frontend',
+      'javascript-react',
+      'backend',
+      'dsa',
+      'ai',
+    ]);
   });
 });

@@ -59,6 +59,18 @@ export const AppEventSchema = z.discriminatedUnion('type', [
   }),
   /** A tool was called by Claude (Code, Desktop or the in-app agent). */
   z.object({ type: z.literal('agent.tool_called'), at, event: AgentEventSchema }),
+  /**
+   * An interview changed (Phase 4): started, a question was picked or asked, an answer was
+   * scored, or it ended. The web app re-fetches that interview.
+   */
+  z.object({
+    type: z.literal('interview.updated'),
+    at,
+    interviewId: z.number().int(),
+    change: z.enum(['started', 'question', 'asked', 'answered', 'ended']),
+  }),
+  /** A sync changed notes that past questions were built from; those questions are now out of date. */
+  z.object({ type: z.literal('questions.stale'), at, count: z.number().int().positive() }),
   z.object({
     type: z.literal('videos.finished'),
     at,

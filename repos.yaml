@@ -80,3 +80,50 @@ repos:
     description: React deep-dive notes, frontend HLD (composing components) and React machine-coding questions
     topics: [react, frontend]
     include: ['**']
+
+# Mock-interview rounds (Phase 4): which notes each round asks from.
+# `paths` limits a repo to some folders or files (prefixes of the path inside the repo);
+# leave it out to use the whole repo. Run `/mcp__preppilot__mock-interview lld` in Claude Code.
+rounds:
+  - name: lld
+    label: Low-level design
+    sources:
+      - repo: Some-Important-Concepts
+      - repo: namaste-frontend-system-design
+        paths: [Design Patterns/, LLD/]
+
+  - name: hld
+    label: High-level design
+    sources:
+      - repo: Some-Important-Concepts
+      - repo: namaste-frontend-system-design
+        paths: [Backend System Design/, Databases&Caching/, Networking/, CommunicationTechniques/]
+
+  - name: frontend
+    label: Frontend system design
+    sources:
+      - repo: namaste-frontend-system-design
+        paths:
+          [Accessibility/, Performance/, Security/, offline/, Networking/, CommunicationTechniques/]
+
+  - name: javascript-react
+    label: JavaScript & React
+    sources:
+      - repo: Javascript
+      - repo: namaste-react
+
+  - name: backend
+    label: Node.js & NestJS
+    sources:
+      - repo: NodeJs
+      - repo: NestJS
+
+  - name: dsa
+    label: DSA
+    sources:
+      - repo: DSA
+
+  - name: ai
+    label: AI & LLMs
+    sources:
+      - repo: AI-Notes
