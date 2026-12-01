@@ -15,6 +15,7 @@ import { AgentToolsModule } from './agent-tools/agent-tools.module';
 import { AskModule } from './ask/ask.module';
 import { EventsModule, EventsStreamModule } from './events/events.module';
 import { HealthModule } from './health/health.module';
+import { InterviewModule } from './interview/interview.module';
 import { NotesModule } from './notes/notes.module';
 import { SearchModule } from './search/search.module';
 import { VideosModule } from './videos/videos.module';
@@ -36,6 +37,7 @@ import { SyncModule } from './sync/sync.module';
     NotesModule,
     AgentToolsModule,
     AskModule,
+    InterviewModule,
     SyncSchedulerModule,
   ],
 })

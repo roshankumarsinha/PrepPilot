@@ -4,6 +4,9 @@
  *   MCP server (Claude Code / Desktop)  -> registers each tool with the MCP SDK
  *   In-app agent (Claude API)           -> turns each tool into a Tool Runner tool
  *
+ * There are two sets: the note tools (note-tools.ts, read-only) and the interview tools
+ * (interview/interview-tools.ts, which store questions, answers and scores).
+ *
  * Example: search_notes has a name, a description telling Claude when to use it, a Zod
  * schema for its input ({ query, mode?, repo?, kind?, limit? }) and a run() that calls
  * SearchService and formats the results as text for Claude.
@@ -27,7 +30,13 @@ export interface AgentTool<Input extends z.ZodObject = z.ZodObject> {
   /** Tells Claude what the tool does and when to use it. */
   description: string;
   inputSchema: Input;
-  run(input: z.infer<Input>): Promise<ToolOutput>;
+  /**
+   * true for tools that store data (the interview tools); MCP clients are told which tools only
+   * read. Leave it out for read-only tools.
+   */
+  writes?: boolean;
+  /** Runs the tool. `context` says who called (e.g. start_session stores the connection). */
+  run(input: z.infer<Input>, context: CallContext): Promise<ToolOutput>;
 }
 
 /** Who is calling a tool; stored with every call in agent_events. */

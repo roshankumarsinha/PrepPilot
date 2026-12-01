@@ -10,11 +10,11 @@ import { AgentEventsRepository } from './agent-events.repository';
 import { NoteTools } from './note-tools';
 import { ToolCallRecorder } from './tool-call-recorder';
 
-/** Exports the tools and the recorder for the MCP server and the Ask feature. */
+/** Exports the tools, the recorder and the call log for the MCP server, Ask and interviews. */
 @Module({
   imports: [SearchModule, NotesModule],
   controllers: [AgentEventsController],
   providers: [NoteTools, ToolCallRecorder, AgentEventsRepository],
-  exports: [NoteTools, ToolCallRecorder],
+  exports: [NoteTools, ToolCallRecorder, AgentEventsRepository],
 })
 export class AgentToolsModule {}
