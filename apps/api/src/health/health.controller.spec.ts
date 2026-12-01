@@ -7,6 +7,7 @@ import type { Response } from 'express';
 import { HealthController } from './health.controller';
 import type { HealthService } from './health.service';
 
+/** A health result that is all up for 'ok' and all down otherwise. */
 function makeResult(status: HealthResponse['status']): HealthResponse {
   return {
     status,
@@ -18,6 +19,7 @@ function makeResult(status: HealthResponse['status']): HealthResponse {
 }
 
 describe('HealthController', () => {
+  /** A controller whose health check returns `result`, plus a fake response to read the status from. */
   function setup(result: HealthResponse) {
     const health = { check: jest.fn().mockResolvedValue(result) } as unknown as HealthService;
     const res = { status: jest.fn() } as unknown as Response;

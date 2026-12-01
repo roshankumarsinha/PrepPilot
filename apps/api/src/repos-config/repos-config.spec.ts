@@ -7,6 +7,7 @@ import { findProjectRoot } from '../common/project-root';
 import { createFileMatcher } from './file-matcher';
 import { parseReposConfig, repoConfigHash, ReposConfigError } from './repos-config.loader';
 
+/** The smallest valid repos.yaml: one repo with only the required fields. */
 const minimal = `
 repos:
   - name: Notes

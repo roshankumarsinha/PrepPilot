@@ -1,6 +1,6 @@
 /**
  * GET /events: a Server-Sent Events stream of everything that happens (sync progress,
- * video lookups; MCP tool calls in Phase 3).
+ * video lookups, and every tool call by Claude).
  *
  * The browser opens it once with `new EventSource('/api/events')` and receives each event
  * as it happens. A "ping" every 25 seconds keeps the connection from being closed as idle.

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { jsonResponse } from '../test/fixtures';
 import { ApiError, getJson, postJson } from './client';
 
+/** A tiny schema the fake API answers must match. */
 const Schema = z.object({ ok: z.boolean() });
 
 describe('API client', () => {

@@ -4,6 +4,7 @@
 import { chunkDocument } from '../chunker';
 import { parseMarkdown } from '../markdown.parser';
 
+/** Parses `text` and returns only each section's heading path, which is what most tests check. */
 const headingPaths = (text: string, title = 'Doc') =>
   parseMarkdown(text, title).sections.map((s) => s.headingPath);
 

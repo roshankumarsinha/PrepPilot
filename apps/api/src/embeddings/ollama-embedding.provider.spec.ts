@@ -5,7 +5,9 @@ import { Logger } from '@nestjs/common';
 import { testEnv } from '../testing/test-env';
 import { OllamaEmbeddingProvider } from './ollama-embedding.provider';
 
+/** A 768-number vector (nomic's size) filled with `seed`, so tests can tell vectors apart. */
 const vector = (seed: number) => Array.from({ length: 768 }, () => seed);
+/** A fake HTTP response from Ollama with a JSON body. */
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 

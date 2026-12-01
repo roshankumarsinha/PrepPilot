@@ -23,8 +23,11 @@ import { SyncBusyError } from '../src/sync/sync.types';
 import { FakeEmbeddingProvider } from './fakes';
 import { GitFixture } from './git-fixture';
 
+/** The test notes repo's name. */
 const REPO = 'test-notes';
+/** A `## title` section made of one word repeated, long enough to be its own chunk. */
 const section = (title: string, word: string) => `## ${title}\n\n${`${word} `.repeat(80).trim()}\n`;
+/** A README with Alpha, Beta and Gamma sections; change `betaWord` to edit only Beta. */
 const readme = (betaWord = 'beta') =>
   `# Notes\n\n${section('Alpha', 'alpha')}\n${section('Beta', betaWord)}\n${section('Gamma', 'gamma')}`;
 

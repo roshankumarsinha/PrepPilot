@@ -11,6 +11,7 @@ import { formatArgs, groupBySession } from '../lib/activity';
 const [chunkCall, searchCall] = agentEvents;
 if (!chunkCall || !searchCall) throw new Error('fixture agentEvents needs two calls');
 
+/** Fake answers for the stats, repos, sync log and health endpoints; each test adds the agent endpoint it needs. */
 const baseApi = {
   '/stats': stats,
   '/repos': repos,

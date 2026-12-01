@@ -9,6 +9,7 @@ import { FakeEventSource } from '../test/fake-event-source';
 import { healthyResponse, repos, searchResponse, stats, syncRuns } from '../test/fixtures';
 import { apiResponses, renderPage } from '../test/render-page';
 
+/** Fake answers for the stats, repos, sync log and health endpoints; tests add search or error answers on top. */
 const baseApi = {
   '/stats': stats,
   '/repos': repos,

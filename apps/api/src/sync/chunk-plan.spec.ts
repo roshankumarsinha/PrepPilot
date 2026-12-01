@@ -4,7 +4,9 @@
 import type { ChunkDraft } from '../ingestion/types';
 import { planChunkChanges, type StoredChunk } from './chunk-plan';
 
+/** The embedding model the stored chunks were made with. */
 const MODEL = 'nomic-embed-text';
+/** A freshly parsed chunk whose text (and so its hash) is `hash`. */
 const draft = (hash: string, ordinal = 0): ChunkDraft => ({
   ordinal,
   headingPath: ['Doc'],
@@ -15,6 +17,7 @@ const draft = (hash: string, ordinal = 0): ChunkDraft => ({
   embeddingText: hash,
   links: [],
 });
+/** A chunk already in the database, embedded with `embedModel` (null = not embedded yet). */
 const stored = (id: number, hash: string, embedModel: string | null = MODEL): StoredChunk => ({
   id,
   contentHash: hash,

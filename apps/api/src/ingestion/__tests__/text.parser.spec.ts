@@ -4,6 +4,7 @@
 import { chunkDocument } from '../chunker';
 import { parseText } from '../text.parser';
 
+/** A plain-text note in the style of the real notes repos: banner headings made of '='. */
 const NOTES = `================================================================================
 IMPORTANT NODE.JS INTERVIEW QUESTIONS
 ================================================================================

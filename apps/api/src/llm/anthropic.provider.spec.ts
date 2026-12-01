@@ -7,6 +7,7 @@ import { testEnv } from '../testing/test-env';
 import { AnthropicProvider, MAX_STEPS } from './anthropic.provider';
 import { LlmUnavailableError } from './llm.provider';
 
+/** A stand-in for `search_notes` that always returns the same result. */
 const searchTool: AgentTool = {
   name: 'search_notes',
   title: 'Search notes',
@@ -15,6 +16,7 @@ const searchTool: AgentTool = {
   run: () =>
     Promise.resolve({ text: '1. Bloom Filter — https://github.com/x', summary: '1 result' }),
 };
+/** A fake API key that turns the provider on (it never reaches a real server). */
 const KEY = 'sk-ant-test-secret';
 
 describe('AnthropicProvider', () => {

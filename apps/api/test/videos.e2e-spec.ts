@@ -24,16 +24,25 @@ import { HTTP_FETCH, type HttpFetch } from '../src/videos/youtube.client';
 import { FakeEmbeddingProvider } from './fakes';
 import { GitFixture } from './git-fixture';
 
+/** The test notes repo's name. */
 const REPO = 'video-notes';
+/** A video whose title the fake YouTube knows. */
 const TIMER = 'https://www.youtube.com/watch?v=timer';
+/** A second video the fake YouTube knows. */
 const CHECK = 'https://www.youtube.com/watch?v=check';
+/** A video the fake YouTube answers 404 for, like a deleted video. */
 const DELETED = 'https://www.youtube.com/watch?v=deleted';
+/** A link that is not a video, so it must be ignored. */
 const ARTICLE = 'https://web.dev/learn/accessibility';
 
+/** The oEmbed URL the client asks for to get a video's title. */
 const oembed = (url: string) =>
   `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`;
+/** The titles the fake YouTube knows. */
 const titles: Record<string, string> = { [TIMER]: 'Timer Queue', [CHECK]: 'Check Queue' };
+/** Every URL the fake YouTube was asked for, so tests can check nothing is fetched twice. */
 const requested: string[] = [];
+/** A fake YouTube: known videos get their title, everything else gets 404. */
 const fakeYouTube: HttpFetch = (input) => {
   const url = String(input instanceof Request ? input.url : input);
   requested.push(url);

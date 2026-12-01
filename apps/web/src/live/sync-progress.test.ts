@@ -3,7 +3,9 @@ import type { AppEvent } from '@preppilot/shared';
 import { describe, expect, it } from 'vitest';
 import { applyEvent, initialSyncProgress } from './sync-progress';
 
+/** A fixed timestamp for every event. */
 const at = '2026-11-29T12:00:00.000Z';
+/** Feeds the events through the reducer in order and returns the final progress. */
 const play = (events: AppEvent[]) => events.reduce(applyEvent, initialSyncProgress);
 
 describe('applyEvent', () => {

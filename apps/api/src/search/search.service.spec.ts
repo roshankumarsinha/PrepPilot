@@ -4,6 +4,7 @@ import type { EmbeddingProvider } from '../embeddings/embedding.provider';
 import type { ChunkDetails, SearchRepository } from './search.repository';
 import { SearchService } from './search.service';
 
+/** A search result chunk with sensible defaults; `extra` overrides fields. */
 const chunk = (id: number, extra: Partial<ChunkDetails> = {}): ChunkDetails => ({
   id,
   headingPath: [`Chunk ${String(id)}`],
@@ -23,6 +24,7 @@ const chunk = (id: number, extra: Partial<ChunkDetails> = {}): ChunkDetails => (
   ...extra,
 });
 
+/** A SearchService whose database returns the given vector matches, keyword matches and chunks. */
 function serviceWith(
   vector: { id: number; similarity: number }[],
   keyword: number[],
@@ -40,6 +42,7 @@ function serviceWith(
   return new SearchService(embedder, repository);
 }
 
+/** A "quokka" search in the given mode, with no filters. */
 const query = (mode: SearchQuery['mode']): SearchQuery => ({
   q: 'quokka',
   mode,
