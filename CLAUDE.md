@@ -64,5 +64,6 @@ calling a phase finished.
 - `pnpm sync [repo]` — sync the notes repos in `repos.yaml` now (needs Ollama running)
 - `pnpm videos` — look up titles of new YouTube links in the notes (needs Ollama running)
 - `node apps/api/dist/mcp.main.js` — the MCP server (started by Claude via `.mcp.json`; run `pnpm build` first)
+- `/mcp__preppilot__mock-interview <round> [focus]` — in Claude Code: a mock interview (rounds are in `repos.yaml`)
 - `pnpm dev` — run api + web together
 - `pnpm lint` / `pnpm test` — lint and test everything
