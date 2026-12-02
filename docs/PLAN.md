@@ -41,13 +41,12 @@ One detail matters for the live demo. Claude Code starts the MCP server as a **s
 
 ## Frontend for the demo
 
-The web app has 8 pages and three ways for its AI features to run, so it can be demoed without an API key.
+The web app has 8 pages and two ways for its AI features to run, so it can be demoed without an API key.
 
-**Three ways the AI features run:**
+**Two ways the AI features run:**
 
 1. **Mirror mode (main demo).** Claude Code or the desktop app runs the agent through MCP. The web app shows each question, answer, score and tool call as it happens. Put the two side by side on screen.
 2. **Ask page (optional).** With `ANTHROPIC_API_KEY` in `.env`, the web app answers questions itself through the Claude API, using the same note tools. Without a key, the page explains how to ask through Claude Code instead.
-3. **Replay mode.** Every session is saved as events, so any past session can be replayed at its real pace. Backup if Claude hits a usage limit during a live demo.
 
 | Page | What it shows | Powered by |
 | --- | --- | --- |
@@ -127,21 +126,23 @@ Each gate is a demo that can be shown on its own. Week counts are rough, assumin
 
 **Done when:** you can state a measured improvement, such as hybrid search versus vector-only.
 
-### Phase 6 · Polish and demo package (week 9)
+### Phase 6 · README showcase and demo video (week 9)
 
-- [ ] Unit tests for the chunker and hash diff; integration tests with Testcontainers; retries and timeouts around Ollama; config checked with Zod at startup
-- [ ] `pnpm seed` loads demo data; Replay mode for saved sessions
-- [ ] README with the architecture diagram, GIFs and a 5-minute demo video
-- [ ] Optional free public demo: build the web app in "demo mode" from a saved JSON snapshot and host it on GitHub Pages (no backend, no cost)
+Changed on 3 Dec 2026: the goal is a README that shows an outside reader what PrepPilot is and how it works.
 
-**Done when:** a fresh clone plus `docker compose up`, `pnpm dev` and `pnpm seed` gives a working demo in under 10 minutes.
+- [x] README rewritten top to bottom: pitch, why it exists, a feature tour with a screenshot of every page, an architecture diagram (Mermaid), how each part works, the measured eval results, a quickstart, and the stack and project layout. The detailed reference sections stay below
+- [x] Screenshots of every page, taken from the running app with real data (`docs/media/`)
+- [x] A 2-minute demo video, recorded from a real run: Claude Code (headless) answering from the notes and running a mock interview over MCP, with the web app updating live. Uploaded to GitHub so it plays in the README; the MP4 is also in `docs/media/`
+
+**Done when:** someone who has never seen the project can read the README on GitHub, watch the video, and understand what PrepPilot does and how it works.
 
 ## Dropped from the original plan
 
-Decided on 2 Dec 2026, after Phase 4, to keep the project focused on interview practice:
+Decided after Phase 4 (2 Dec 2026) and during Phase 6 (3 Dec 2026), to keep the project focused on interview practice:
 
 - **Notes Gardener** (was Phase 5): Claude reviewing pairs of similar notes for duplicates, contradictions, gaps and missing links, with an Accept / Dismiss page. The notes overlap only moderately, and the Interviewer already shows the agent pattern (MCP tools, a prompt, a live page). It could be added later as a self-contained module.
 - **In-app LLM with Ollama** (was Phase 7): a local chat model running interviews in the browser with Claude closed. It needs about 8 GB of RAM; the optional Claude API on the Ask page covers in-app use instead.
+- **From the original Phase 6** (dropped 3 Dec 2026, in favour of the README showcase): `pnpm seed` demo data, Replay mode for saved sessions, Testcontainers for the e2e tests, and a GitHub Pages demo. The README, the screenshots and the recorded video cover the "show it to someone" goal.
 
 ## Data model
 
@@ -153,7 +154,7 @@ There are 11 tables. Storing `content_hash` on chunks and on questions is what m
 | `documents` | repo_id, path, content_hash | Skipping files whose content didn't change |
 | `chunks` | document_id, heading_path, content, content_hash, start_line, end_line, embedding `vector(768)`, embed_model, tsv | Search, citations, re-embedding when the model changes |
 | `sync_runs` | repo_id, from_sha, to_sha, files_changed, chunks_added, chunks_removed, status, duration_ms | Sync log on the Repos page |
-| `agent_events` | session_id, source (mcp / claude-api), tool, args, result_summary, latency_ms | Live activity timeline and Replay mode |
+| `agent_events` | session_id, source (mcp / claude-api), tool, args, result_summary, latency_ms | Live activity timeline |
 | `interview_sessions` | round_type, focus, status, started_at, ended_at | Interview page |
 | `questions` | session_id, text, chunk_ids[], chunk_hashes[], is_stale | Marking questions out of date when notes change |
 | `attempts` | question_id, answer, score (0–10), feedback | Scores and progress |
@@ -171,7 +172,7 @@ Claude Code on the left half of the screen, the web app on the right.
 5. **3:45 Progress.** Weak-topic heatmap and topics due for review.
 6. **4:20 Evals.** Close on the measured retrieval numbers.
 
-Backup: record a run of step 4 so Replay mode can stand in if a usage limit is hit during the demo.
+Backup: the recorded demo video in the README (`docs/media/demo.mp4`) stands in if a usage limit is hit during a live demo.
 
 ## Risks and open decisions
 
