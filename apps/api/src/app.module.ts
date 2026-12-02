@@ -13,6 +13,7 @@ import { DatabaseModule } from './database/database.module';
 import { EmbeddingsModule } from './embeddings/embeddings.module';
 import { AgentToolsModule } from './agent-tools/agent-tools.module';
 import { AskModule } from './ask/ask.module';
+import { EvalsModule } from './evals/evals.module';
 import { EventsModule, EventsStreamModule } from './events/events.module';
 import { HealthModule } from './health/health.module';
 import { InterviewModule } from './interview/interview.module';
@@ -38,6 +39,7 @@ import { SyncModule } from './sync/sync.module';
     AgentToolsModule,
     AskModule,
     InterviewModule,
+    EvalsModule,
     SyncSchedulerModule,
   ],
 })

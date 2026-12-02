@@ -225,18 +225,57 @@ rounds:
 | `GET /interviews/rounds` | The rounds in `repos.yaml` and how many topics each has    |
 | `GET /progress`          | Spaced-repetition state per topic, heatmap and score trend |
 
+## Evals: measuring search
+
+`evals.yaml` lists about 30 questions worded like an interviewer would ask them, each with the
+place in the notes that answers it (repo, file, and optionally a heading). `pnpm evals` (or the
+**Run evals** button on the **Evals** page) asks every question with each search mode, through
+the same search the Search page uses, and records where the answer came back:
+
+- **hit@5**: the share of questions whose answer is in the top 5 results
+- **MRR@10**: 1 / rank of the first correct result, averaged (1 = always first, 0 = never in the top 10)
+
+```text
+$ pnpm evals
+Eval run 1: 32 questions, 2063 chunks indexed
+mode      hit@5   MRR@10  found
+hybrid    96.9%   0.785   31/32
+vector    90.6%   0.714   29/32
+keyword   81.3%   0.738   26/32
+```
+
+On these notes, hybrid search finds the right note in the top 5 for 96.9% of the questions:
+6.3 points more than vector-only search and 15.6 more than keyword-only.
+
+- A result counts as correct when it comes from the expected file and has the expected heading
+  anywhere in its heading path (`text:` narrows a very long section further). Either language
+  of a C++/JS twin can be listed.
+- If an expected file or heading no longer exists, the run stops before searching and lists
+  every broken case, so a renamed note can't quietly lower the score.
+- The **Evals** page shows the latest result in one sentence, hit@5 per mode across runs, every
+  run (live while it runs), and per question the rank in each mode and what came back instead.
+  Runs that asked a different set of questions are marked, since their numbers can't be compared
+  directly.
+
+| Endpoint              | What it does                                                     |
+| --------------------- | ---------------------------------------------------------------- |
+| `POST /evals/run`     | Start a run in the background (`{"modes": ["hybrid"]}` optional) |
+| `GET /evals/runs`     | Latest runs with their score per mode                            |
+| `GET /evals/runs/:id` | One run: every question's rank and top 10 results                |
+
 ## Scripts
 
-| Command            | What it does                                                          |
-| ------------------ | --------------------------------------------------------------------- |
-| `pnpm dev`         | Run API, web and `shared` in watch mode                               |
-| `pnpm build`       | Build every package                                                   |
-| `pnpm db:migrate`  | Apply database migrations (`apps/api/drizzle`)                        |
-| `pnpm sync [repo]` | Sync every repo (or one) now and print a summary                      |
-| `pnpm lint`        | ESLint (type-aware) across the monorepo                               |
-| `pnpm format`      | Format with Prettier (`format:check` to verify only)                  |
-| `pnpm typecheck`   | `tsc --noEmit` in every package                                       |
-| `pnpm test`        | Vitest (`web`, `shared`) and Jest (`api`, incl. e2e against Postgres) |
+| Command             | What it does                                                          |
+| ------------------- | --------------------------------------------------------------------- |
+| `pnpm dev`          | Run API, web and `shared` in watch mode                               |
+| `pnpm build`        | Build every package                                                   |
+| `pnpm db:migrate`   | Apply database migrations (`apps/api/drizzle`)                        |
+| `pnpm sync [repo]`  | Sync every repo (or one) now and print a summary                      |
+| `pnpm evals [mode]` | Measure search with the questions in `evals.yaml` (hit@5, MRR)        |
+| `pnpm lint`         | ESLint (type-aware) across the monorepo                               |
+| `pnpm format`       | Format with Prettier (`format:check` to verify only)                  |
+| `pnpm typecheck`    | `tsc --noEmit` in every package                                       |
+| `pnpm test`         | Vitest (`web`, `shared`) and Jest (`api`, incl. e2e against Postgres) |
 
 The API e2e tests need Postgres running (`docker compose up -d`). They use a separate
 `preppilot_test` database, created and migrated automatically, so they never touch your index.

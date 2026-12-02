@@ -16,6 +16,7 @@ export function testEnv(overrides: Partial<Env> = {}): Env {
     EMBED_MODEL: 'nomic-embed-text',
     REPOS_CONFIG: '/tmp/preppilot/repos.yaml',
     DATA_DIR: '/tmp/preppilot/data/repos',
+    EVALS_CONFIG: '/tmp/preppilot/evals.yaml',
     SYNC_SCHEDULE_ENABLED: false,
     SYNC_CRON: '*/15 * * * *',
     ANTHROPIC_API_KEY: undefined,

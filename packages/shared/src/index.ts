@@ -11,3 +11,4 @@ export * from './search.js';
 export * from './events.js';
 export * from './agent.js';
 export * from './interview.js';
+export * from './evals.js';

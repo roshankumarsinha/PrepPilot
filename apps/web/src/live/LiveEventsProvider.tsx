@@ -5,10 +5,11 @@
  * sync on "Repos & Sync", open "Search", come back: the progress is still there.
  *
  * It also adds each tool call by Claude to the activity feed as it happens, refreshes an open
- * interview at every step, and refreshes data when something finishes, so the repo table, the
- * dashboard numbers and the sync log update by themselves.
+ * interview at every step, moves the progress bar of an eval run, and refreshes data when
+ * something finishes, so the repo table, the dashboard numbers, the sync log and the eval
+ * scores update by themselves.
  */
-import { AppEventSchema, type AgentEvent } from '@preppilot/shared';
+import { AppEventSchema, type AgentEvent, type EvalRunSummary } from '@preppilot/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { API_BASE } from '../api/client';
@@ -49,6 +50,22 @@ export function LiveEventsProvider({ children }: { children: ReactNode }) {
       if (parsed.data.type === 'interview.updated' || parsed.data.type === 'questions.stale') {
         void queryClient.current.invalidateQueries({ queryKey: queryKeys.interviews });
         void queryClient.current.invalidateQueries({ queryKey: queryKeys.progress });
+      }
+      // An eval run asked one more question: move its progress bar without a refetch.
+      if (parsed.data.type === 'evals.progress') {
+        const { runId, done } = parsed.data;
+        const runs = queryClient.current.getQueryData<EvalRunSummary[]>(queryKeys.evalRuns);
+        if (runs?.some((run) => run.id === runId)) {
+          queryClient.current.setQueryData<EvalRunSummary[]>(queryKeys.evalRuns, (old) =>
+            old?.map((run) => (run.id === runId ? { ...run, done } : run)),
+          );
+        } else {
+          void queryClient.current.invalidateQueries({ queryKey: queryKeys.evalRuns });
+        }
+      }
+      // An eval run finished: refetch the runs (scores) and any open run (its results).
+      if (parsed.data.type === 'evals.finished') {
+        void queryClient.current.invalidateQueries({ queryKey: queryKeys.evalRuns });
       }
       if (['sync.repo.finished', 'sync.finished', 'videos.finished'].includes(parsed.data.type)) {
         void refresh.current();

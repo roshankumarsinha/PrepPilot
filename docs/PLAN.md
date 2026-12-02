@@ -122,7 +122,7 @@ Each gate is a demo that can be shown on its own. Week counts are rough, assumin
 ### Phase 5 · Evals (week 8)
 
 - [ ] `evals.yaml` with about 30 questions, each with the path of the chunk that should come back
-- [ ] A runner that computes hit@5 and MRR, stores each run, and compares chunking settings
+- [ ] A runner that computes hit@5 and MRR, stores each run, and compares search modes (hybrid, vector-only, keyword-only). Comparing chunking settings was left out (decided 2 Dec 2026): it would need a second index and re-embedding, and the search-mode comparison already gives the measured result
 - [ ] Web: Evals page with a chart across runs
 
 **Done when:** you can state a measured improvement, such as hybrid search versus vector-only.
@@ -158,7 +158,7 @@ There are 11 tables. Storing `content_hash` on chunks and on questions is what m
 | `questions` | session_id, text, chunk_ids[], chunk_hashes[], is_stale | Marking questions out of date when notes change |
 | `attempts` | question_id, answer, score (0–10), feedback | Scores and progress |
 | `topic_stats` | topic, ease, interval_days, due_at, avg_score | Spaced repetition and weak-topic heatmap |
-| `eval_cases`, `eval_runs` | question, expected_path; config, hit_at_5, mrr | Evals page |
+| `eval_runs`, `eval_results` | modes, case_count, cases_hash, scores (hit@5, MRR per mode); case_id, mode, rank, top 10 results | Evals page (the questions live in `evals.yaml`) |
 
 ## Demo script (5 minutes)
 

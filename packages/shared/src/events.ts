@@ -15,6 +15,7 @@
  */
 import { z } from 'zod';
 import { AgentEventSchema } from './agent.js';
+import { EvalModeScoreSchema } from './evals.js';
 import { SyncTriggerSchema } from './sync.js';
 
 /** When an event happened (ISO date-time), stamped by the publisher. */
@@ -71,6 +72,22 @@ export const AppEventSchema = z.discriminatedUnion('type', [
   }),
   /** A sync changed notes that past questions were built from; those questions are now out of date. */
   z.object({ type: z.literal('questions.stale'), at, count: z.number().int().positive() }),
+  /** An eval run (Phase 5) asked one more question; `done` of `total` searches are finished. */
+  z.object({
+    type: z.literal('evals.progress'),
+    at,
+    runId: z.number().int(),
+    done: z.number().int().nonnegative(),
+    total: z.number().int().nonnegative(),
+  }),
+  /** An eval run finished (or failed); the Evals page re-fetches its runs. */
+  z.object({
+    type: z.literal('evals.finished'),
+    at,
+    runId: z.number().int(),
+    status: z.enum(['success', 'failed']),
+    scores: z.array(EvalModeScoreSchema),
+  }),
   z.object({
     type: z.literal('videos.finished'),
     at,
