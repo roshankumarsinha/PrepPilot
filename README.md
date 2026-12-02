@@ -1,41 +1,272 @@
 # PrepPilot
 
-AI co-pilot for interview prep: RAG + MCP agents over my own GitHub notes repos.
+**An AI co-pilot for interview prep, built on my own GitHub notes.**
 
-See [`docs/PLAN.md`](docs/PLAN.md) for the full build plan.
+PrepPilot indexes 8 of my notes repos (system design, LLD, DSA, AI, Node.js, NestJS, React,
+JavaScript), lets me search them by meaning, and lets Claude use them through an MCP server:
+answering questions with links to the exact lines, and running scored mock interviews that
+schedule weak topics for review. Everything runs on my laptop and costs nothing.
 
-## Stack
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-API%20%2B%20MCP-e0234e?logo=nestjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-16%20%2B%20pgvector-336791?logo=postgresql&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-nomic--embed--text-000000?logo=ollama&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-Claude%20Code%20%7C%20Desktop-d97757)
+![Cost](https://img.shields.io/badge/cost-%240%2C%20fully%20local-2ea44f)
 
-- **`apps/api`**: NestJS + TypeScript (REST API, notes sync, MCP server)
-- **`apps/web`**: React + Vite + TypeScript, TanStack Query, Tailwind CSS
-- **`packages/shared`**: types and Zod schemas used by both apps
-- **Postgres 16 + pgvector** in Docker; Drizzle ORM
-- **Ollama** with `nomic-embed-text` (768 dimensions) for embeddings
+https://github.com/user-attachments/assets/8a121104-4347-4b44-bd5d-3403bd9dbdf3
 
-Everything runs locally and costs nothing.
+<sub>The 2-minute demo above is a real recording: Claude Code (left) answering from the notes and
+running a mock interview through PrepPilot's MCP server, with the web app (right) updating live.
+In the interview, a second Claude plays the candidate. Can't see the player?
+[Download the MP4](docs/media/demo.mp4).</sub>
 
-## Getting started
+## Contents
 
-Prerequisites: Node 24 (see `.nvmrc`), pnpm 9 (`corepack enable`), Docker, and
-[Ollama](https://ollama.com/download) with the embedding model pulled:
+- [Why I built it](#why-i-built-it)
+- [Feature tour](#feature-tour)
+- [How it works](#how-it-works)
+- [Measured results](#measured-results)
+- [Quickstart](#quickstart)
+- [Tech stack and project layout](#tech-stack-and-project-layout)
+- [Reference](#reference): sync, search, MCP tools, interviews, evals, endpoints, scripts
+
+## Why I built it
+
+My interview notes live in 8 GitHub repos: markdown, HTML-written READMEs, C++ and JS
+solutions, and hundreds of saved YouTube links. Finding "what did I write about Bloom filters?"
+meant grepping folders, and practising meant re-reading everything. PrepPilot turns those repos
+into something I can **search**, **ask**, and **be interviewed on**, while the notes stay the
+single source of truth: edit a note on GitHub, and within 15 minutes search, Claude and the
+interview questions all use the new text.
+
+## Feature tour
+
+### Dashboard: the whole index at a glance
+
+Repos, note chunks, saved YouTube videos, the last sync, chunks per repo, recent syncs, and the
+weakest topics from mock interviews.
+
+![Dashboard](docs/media/dashboard.png)
+
+### Repos & Sync: incremental, live
+
+Each repo with the commit it was last indexed at and a Sync button. The sync log shows how many
+files changed and how many chunks were really re-embedded; progress streams in live, even for a
+`pnpm sync` started in a terminal.
+
+![Repos and sync log](docs/media/repos.png)
+
+### Search: hybrid, with links to the exact lines
+
+Ask in your own words. Results show the note's heading path, a highlighted snippet, which
+search found it (vector, keyword or both), and a link to the exact lines on GitHub. Switch
+between Hybrid, Vector and Keyword to compare them.
+
+![Search](docs/media/search.png)
+
+### Claude Code answers from your notes (MCP)
+
+Claude Code (or Claude Desktop) connects to PrepPilot's MCP server and searches and reads the
+notes itself, citing the GitHub links. No API key and no extra cost: it runs on your Claude
+plan.
+
+![Claude Code answering from the notes](docs/media/claude-code-ask.jpg)
+
+### Activity: every tool call, live
+
+Each tool call Claude makes (which tool, the arguments, a one-line result, how long it took)
+appears here the moment it happens, grouped by Claude session.
+
+![Activity](docs/media/activity.png)
+
+### Mock interviews, run by Claude and shown live
+
+`/mcp__preppilot__mock-interview hld` in Claude Code starts a round. Claude picks topics from
+your notes (weak and due ones first), asks one question at a time, scores each answer 0–10 with
+feedback and GitHub links, and the Interview page shows the question, the answer, the score,
+the source notes, and the tool-call timeline as it happens.
+
+![Mock interview in Claude Code](docs/media/claude-code-interview.jpg)
+
+![Interview page](docs/media/interview.png)
+
+### Progress: spaced repetition and weak topics
+
+A heatmap of average scores per section of the notes, the score trend, and the topics due for
+review. A weak answer brings a topic back tomorrow. A good answer schedules it 1 day later the
+first time, then 6 days, then longer each time (standard SM-2), so even a 9/10 on a new topic
+comes back the next day once.
+
+![Progress](docs/media/progress.png)
+
+### Evals: search quality, measured
+
+32 interview-style questions with known answers, asked in every search mode. The page shows
+hit@5 and MRR@10 per mode, a chart across runs, and for each question where the right note
+ranked and what came back instead.
+
+![Evals](docs/media/evals.png)
+
+### Ask in the web app (optional)
+
+With an `ANTHROPIC_API_KEY` in `.env`, the Ask page runs the same tools through the Claude
+API, inside the web app. Without a key, it points you to Claude Code instead; nothing else
+needs the key.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph GitHub
+    R[(8 notes repos)]
+  end
+  subgraph Local["Your laptop (all local, $0)"]
+    direction LR
+    subgraph API["apps/api · NestJS"]
+      S[Sync worker<br/>git diff → parse → chunk → hash]
+      SE[Search service<br/>vector + keyword → RRF]
+      IV[Interview service<br/>SM-2 spaced repetition]
+      EV[Evals runner<br/>hit@5 · MRR@10]
+      REST[REST + SSE]
+    end
+    MCP["MCP server<br/>apps/api/src/mcp.main.ts (stdio)"]
+    O[Ollama<br/>nomic-embed-text]
+    PG[(Postgres 16 + pgvector<br/>chunks · embeddings · interviews · agent_events)]
+    WEB["apps/web · React + Vite<br/>Dashboard · Search · Interview · Progress · Evals · Activity"]
+  end
+  CC["Claude Code / Claude Desktop"]
+
+  R -- git fetch --> S
+  S -- new chunks only --> O
+  O -- 768-d vectors --> PG
+  S --> PG
+  SE --> PG
+  IV --> PG
+  EV --> SE
+  CC -- tools over stdio --> MCP
+  MCP --> SE
+  MCP --> IV
+  MCP -- every tool call + NOTIFY --> PG
+  PG -- LISTEN --> REST
+  REST -- Server-Sent Events --> WEB
+  WEB -- HTTP --> REST
+```
+
+**1. Sync: only what changed is re-embedded.** Each repo is cloned locally. A sync runs
+`git diff --name-status <last indexed commit>..HEAD`, parses only the changed files into chunks
+(markdown and HTML split at headings with their heading path and line numbers, C++/JS solutions
+one chunk per problem), and hashes every chunk. Only hashes that are new are sent to Ollama;
+unchanged and moved text keeps its embedding. Syncs run every 15 minutes, from the CLI, or from
+a button, and one Postgres advisory lock keeps them from overlapping.
+
+**2. Hybrid search.** A question is searched two ways at once: by meaning (pgvector HNSW,
+cosine distance on the question's embedding) and by words (Postgres full-text search, heading
+words weighted higher). The two ranked lists are merged with **Reciprocal Rank Fusion**
+(`score = Σ 1 / (60 + rank)`), so a chunk that both searches like rises to the top.
+
+**3. Claude through MCP, with no API key.** The MCP server is a second entry point of the same
+NestJS app. It gives Claude Code and Claude Desktop four read-only note tools (`search_notes`,
+`get_chunk`, `list_topics`, `get_changes_since`) and five interview tools. The tools are thin:
+they call the same services the REST API uses.
+
+**4. Live updates across processes.** The MCP server and the API are separate processes that
+never share memory. Every tool call, sync step and eval step is written to Postgres and
+announced with `NOTIFY`; the API `LISTEN`s and forwards events to the browser over
+Server-Sent Events. That is why the web app updates the moment Claude does something in a
+terminal.
+
+**5. Mock interviews with spaced repetition.** `next_question` picks a topic (a note's
+"Section > Subsection") from the round's repos, weak and due topics first, and hands Claude the
+notes behind it. Claude asks, scores the answer 0–10 with a per-round rubric, and records
+feedback with GitHub links. A simple SM-2 schedule brings a weak topic back tomorrow and a
+strong one after 6 days, then longer each time. Each question remembers the hashes of the
+chunks it came from, so editing a note marks old questions **out of date**.
+
+**6. Evals keep search honest.** `evals.yaml` holds 32 interviewer-style questions, each with
+the place in the notes that answers it. The runner asks each one through the real search in
+every mode and stores hit@5 and MRR@10 per run.
+
+Want the code explained line by line? [`docs/learn/`](docs/learn/) walks through it, one
+lesson per part, with real inputs and outputs.
+
+## Measured results
+
+On my notes (32 questions, 2,063 chunks at the time of the run):
+
+| Search mode  | hit@5     | MRR@10    | Found in top 5 |
+| ------------ | --------- | --------- | -------------- |
+| **Hybrid**   | **96.9%** | **0.785** | 31 / 32        |
+| Vector only  | 90.6%     | 0.714     | 29 / 32        |
+| Keyword only | 81.3%     | 0.738     | 26 / 32        |
+
+Hybrid search finds the right note in the top 5 for 6.3 points more questions than vector-only
+search, and 15.6 more than keyword-only.
+
+## Quickstart
+
+You need Node 24 (`.nvmrc`), pnpm 9 (`corepack enable`), Docker, and
+[Ollama](https://ollama.com/download).
 
 ```sh
 ollama pull nomic-embed-text
-```
-
-Then:
-
-```sh
 cp .env.example .env     # defaults match docker-compose.yml
 docker compose up -d     # Postgres 16 + pgvector on :5432
 pnpm install
 pnpm db:migrate          # create the tables
-pnpm sync                # clone the notes repos and index them (first run takes ~2 min)
-pnpm dev                 # API on :3000, web on :5173
+pnpm sync                # clone the notes repos in repos.yaml and index them (~2 min the first time)
+pnpm build               # also builds the MCP server for Claude
+pnpm dev                 # API on :3000, web app on http://localhost:5173
 ```
 
-Open http://localhost:5173. The page calls `GET /health`, which reports whether the API
-can reach the database and Ollama (HTTP 200 when both are up, 503 otherwise).
+Then, in Claude Code from this folder, approve the `preppilot` MCP server and try:
+
+```text
+What do my notes say about Bloom filters?
+/mcp__preppilot__mock-interview hld
+```
+
+To use your own notes, edit [`repos.yaml`](repos.yaml): the repos, which files to index, and
+the interview rounds.
+
+## Tech stack and project layout
+
+| Part            | Tech                                                                         |
+| --------------- | ---------------------------------------------------------------------------- |
+| API and workers | NestJS 12, TypeScript (strict), Zod for every input, `@nestjs/schedule`      |
+| Database        | Postgres 16 + pgvector (HNSW), Drizzle ORM and migrations                    |
+| Embeddings      | Ollama `nomic-embed-text` (768 dimensions), local                            |
+| Claude          | MCP server (`@modelcontextprotocol/sdk`, stdio); optional Claude API for Ask |
+| Web             | React 19, Vite, TanStack Query, React Router, Tailwind, shadcn/ui, Recharts  |
+| Tests           | Jest (API unit + e2e against real Postgres and git), Vitest (web, shared)    |
+
+```text
+apps/
+  api/            NestJS: REST API, sync worker, MCP server (mcp.main.ts), CLIs
+    src/ingestion   parsers and the chunker
+    src/sync        git diff → chunk plan → embed → save
+    src/search      vector, keyword and RRF
+    src/mcp         MCP server: tools and the mock-interview prompt
+    src/interview   interview service, rubrics, SM-2
+    src/evals       eval runner and metrics
+  web/            React app (pages, live events over SSE)
+packages/
+  shared/         types and Zod schemas shared by API and web
+docs/
+  PLAN.md         the build plan, phase by phase
+  learn/          the code explained, lesson by lesson
+repos.yaml        which repos and files to index, and the interview rounds
+evals.yaml        the eval questions and their expected answers
+```
+
+Design rules the code follows: all state lives in Postgres; business logic lives in services
+that both REST controllers and MCP tools call; every external input is validated with Zod;
+every feature ships with tests.
+
+# Reference
+
+The sections below document each part in detail.
 
 ## How notes are indexed
 
