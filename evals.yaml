@@ -1,0 +1,279 @@
+# Retrieval evals: questions with a known answer in the notes (Phase 5).
+#
+# `pnpm evals` asks each question with each search mode (hybrid, vector, keyword) and checks
+# where the expected note shows up. Results: hit@5 (found in the top 5) and MRR@10 (1 / rank).
+#
+# Each case:
+#   id        short unique name (kebab-case)
+#   question  worded like an interviewer would ask it, NOT copied from the note's heading,
+#             so keyword search gets no unfair advantage
+#   expect    one or more places that answer it; any of them counts as a hit
+#     repo      repo name from repos.yaml
+#     path      file inside the repo
+#     section   optional: a heading in that file (exact text, any level); leave it out to
+#               accept the whole file (used for code files and one-section notes)
+#     text      optional: the chunk must also contain this text (for very long sections)
+#
+# Expected sections were chosen by reading the notes, not by running the search, so the answer
+# key is not biased toward PrepPilot's own ranking. Review and edit freely: a case whose
+# file or section no longer exists makes the run stop with a clear message.
+
+cases:
+  # --- System design (backend) ---
+  - id: cap-theorem
+    question: In a distributed database, why can't you have consistency, availability and partition tolerance all at once?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Backend System Design/Readme.md
+        section: CAP Theorem in System Design
+
+  - id: sharding-methods
+    question: What are the different ways to split one large database's rows across several servers?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Backend System Design/Readme.md
+        section: Database Sharding in System Design
+
+  - id: least-connections
+    question: Which load balancer strategy sends a new request to the server that currently has the fewest open connections?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Backend System Design/Readme.md
+        section: Load Balancing Algorithms
+
+  - id: fix-stale-replicas
+    question: How does a distributed store notice and repair an out-of-date copy of data when someone reads it?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Backend System Design/Readme.md
+        section: Eventual Consistency Patterns
+
+  - id: pub-sub
+    question: How can a service send messages without knowing which services will receive them?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Backend System Design/Readme.md
+        section: What is Pub/Sub Architecture?
+
+  - id: stop-api-flooding
+    question: How would you stop a single client from flooding an API with too many requests?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Backend System Design/Readme.md
+        section: Rate Limiting in System Design
+      - repo: AI-Notes
+        path: The Techzeen Notes/README.md
+        section: '10. Backend Scaling: Caching, Rate Limiting & Cost Control (Phase 3 Finale)'
+      - repo: NestJS
+        path: Short Notes/README.md
+        section: Video 49 — Rate Limiting using Throttler
+
+  # --- Frontend system design ---
+  - id: build-time-html
+    question: Which rendering approach turns pages into HTML at build time so they can be served straight from a CDN?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Performance/RenderingPatterns/README.md
+        section: Static Site Generation (SSG)
+
+  - id: injected-scripts
+    question: How can an attacker get their own JavaScript to run in other users' browsers on my website?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Security/XSS/README.md
+
+  - id: data-until-tab-closes
+    question: Where in the browser should I keep data that must disappear as soon as the tab is closed?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Databases&Caching/sessionStorage/README.md
+
+  - id: notify-subscribers
+    question: Which design pattern lets many objects be told automatically when one object changes?
+    expect:
+      - repo: namaste-frontend-system-design
+        path: Design Patterns/Readme.md
+        section: Behavioral Design Patterns(COS-M)
+
+  # --- Databases and data structures (concepts) ---
+  - id: bloom-false-negative
+    question: Can a bloom filter say an item is missing when it was actually added?
+    expect:
+      - repo: Some-Important-Concepts
+        path: README.md
+        section: Key Properties
+
+  - id: bplus-for-indexes
+    question: Why do databases use B+ trees rather than plain B-trees for their indexes?
+    expect:
+      - repo: Some-Important-Concepts
+        path: README.md
+        section: 14. B-Tree vs B+ Tree
+      - repo: Some-Important-Concepts
+        path: README.md
+        section: '13. B+ Tree: The Version Databases Actually Use'
+
+  # --- DSA theory and problems ---
+  - id: negative-binary
+    question: How are negative integers represented in binary?
+    expect:
+      - repo: DSA
+        path: DSA-Theory/README.md
+        section: Two's complement
+
+  - id: map-vs-unordered-map
+    question: What is the difference between map and unordered_map in C++?
+    expect:
+      - repo: DSA
+        path: DSA-Theory/README.md
+        section: 'Unordered Map :-'
+      - repo: DSA
+        path: DSA-Theory/README.md
+        section: 'Map in C++ :-'
+
+  - id: evict-least-recent
+    question: Design a fixed-size cache that throws out the entry that was used longest ago.
+    expect:
+      - repo: DSA
+        path: General-DSA-Questions/Linked-List/17_implementLRUCache.cpp
+      - repo: DSA
+        path: JS-DSA-Questions/Linked-List/17_implementLRUCache.js
+
+  - id: water-between-bars
+    question: Given the heights of bars, how much water is held between them after it rains?
+    expect:
+      - repo: DSA
+        path: General-DSA-Questions/Stack/9_trappingRainWater.cpp
+      - repo: DSA
+        path: JS-DSA-Questions/Stack/9_trappingRainWater.js
+
+  - id: shortest-weighted-path
+    question: Find the shortest distance from one node to every other node in a graph with non-negative edge weights.
+    expect:
+      - repo: DSA
+        path: General-DSA-Questions/Graph/12_DijkstraAlgorithm.cpp
+      - repo: DSA
+        path: JS-DSA-Questions/Graph/12_DijkstraAlgorithm.js
+
+  - id: largest-sum-subarray
+    question: Find the contiguous part of an array whose elements add up to the largest total.
+    expect:
+      - repo: DSA
+        path: General-DSA-Questions/Some Named Algo & Binary Search Ques/1_kadane.cpp
+      - repo: DSA
+        path: JS-DSA-Questions/Some Named Algo & Binary Search Ques/1_kadane.js
+
+  # --- Node.js ---
+  - id: nexttick-vs-promise
+    question: In Node.js, which runs first, a process.nextTick callback or a resolved promise's callback?
+    expect:
+      - repo: NodeJs
+        path: impQuestionOnNodejs.txt
+        section: 3. Microtask Queues (Codevolution Tutorial - 43)
+      - repo: NodeJs
+        path: impQuestionOnNodejs.txt
+        section: 'EXPERIMENT 3: nextTick vs Promise - Priority Order'
+
+  - id: libuv-thread-pool
+    question: How many background threads does Node use by default for file system work, and how can that be changed?
+    expect:
+      - repo: NodeJs
+        path: impQuestionOnNodejs.txt
+        section: Thread Pool Details
+
+  - id: timeout-vs-immediate-in-io
+    question: Inside an I/O callback, does a zero-delay timeout or setImmediate fire first, and is the order guaranteed?
+    expect:
+      - repo: NodeJs
+        path: impQuestionOnNodejs.txt
+        section: 'EXPERIMENT 7: setTimeout vs setImmediate INSIDE I/O (Deterministic!)'
+      - repo: NodeJs
+        path: impQuestionOnNodejs.txt
+        section: 'EXPERIMENT 4: setImmediate vs setTimeout - Inside I/O (ALWAYS DETERMINISTIC)'
+
+  # --- NestJS ---
+  - id: allow-request-to-route
+    question: In NestJS, where does the check go that decides whether a request may reach a route handler at all?
+    expect:
+      - repo: NestJS
+        path: Short Notes/README.md
+        section: 'Video 14 — Guards: Protecting Routes'
+      - repo: NestJS
+        path: Short Notes/README.md
+        section: Video 15 — Role-Based Authorization (RBAC)
+
+  - id: dto-does-not-validate
+    question: Why doesn't a TypeScript DTO class reject a bad request body on its own in NestJS?
+    expect:
+      - repo: NestJS
+        path: Short Notes/README.md
+        section: Video 12 — Validating DTOs with class-validator & ValidationPipe
+
+  # --- React and JavaScript ---
+  - id: why-react-updates-fast
+    question: Why are React updates faster than changing the real DOM by hand?
+    expect:
+      - repo: namaste-react
+        path: README.md
+        section: Why React is Fast - Virtual DOM
+
+  - id: two-setstate-calls
+    question: If I update two pieces of state in one click handler, how many times does React re-render?
+    expect:
+      - repo: namaste-react
+        path: README.md
+        section: React State Batching & Updater Functions
+
+  - id: load-component-on-demand
+    question: How can a React app download a component's code only when that component is first shown?
+    expect:
+      - repo: namaste-react
+        path: README.md
+        section: 'Episode 9 : Optimizing our App'
+
+  - id: object-key-order
+    question: In what order does a JavaScript object list its keys when you loop over it?
+    expect:
+      - repo: Javascript
+        path: README.md
+        section: Things to Keep in Mind about Array, Object, String, Map, Set
+        text: integer like keys
+
+  # --- AI ---
+  - id: reuse-prompt-prefix
+    question: How can the repeated beginning of long prompts be reused to cut an LLM's cost and response time?
+    expect:
+      - repo: AI-Notes
+        path: Interview.md
+        section: 'AI Interview Question: Prompt Caching with LLMs — Explained Simply'
+
+  - id: split-docs-for-rag
+    question: How should long documents be cut into pieces before they are embedded for retrieval?
+    expect:
+      - repo: AI-Notes
+        path: The Techzeen Notes/README.md
+        section: 13. Chunking Strategies for RAG Systems
+
+  - id: keyword-plus-vector
+    question: Why combine keyword search with vector search and then re-rank the results in a RAG system?
+    expect:
+      - repo: AI-Notes
+        path: The Techzeen Notes/README.md
+        section: 16. Hybrid Search & AI Re-Ranking for Enterprise RAG
+
+  - id: unseen-words-to-tokens
+    question: How does a language model split a word it has never seen into pieces it knows?
+    expect:
+      - repo: AI-Notes
+        path: AI Concepts in Detail/README.md
+        section: Tokenization & Byte Pair Encoding (BPE)
+
+  - id: measure-llm-app
+    question: How do you measure whether a change to an LLM application actually made it better?
+    expect:
+      - repo: AI-Notes
+        path: Interview.md
+        section: 'AI Interview Question: Evals in AI — Explained Simply'
+      - repo: AI-Notes
+        path: The Techzeen Notes/README.md
+        section: 17. Eval-Driven RAG Development with RAGAS
