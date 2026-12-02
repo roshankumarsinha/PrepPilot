@@ -10,6 +10,7 @@
  *     \--< topic_stats                       (Phase 4: spaced repetition per topic)
  *   interview_sessions --< questions --< attempts   (Phase 4: mock interviews)
  *   agent_events                                     (Phase 3: every tool call by Claude)
+ *   eval_runs --< eval_results                        (Phase 5: retrieval evals)
  *
  * Example rows after syncing your notes:
  *   repos:     Some-Important-Concepts (last_indexed_sha = 09e9825)
@@ -20,6 +21,7 @@
  * To change a table: edit this file, then
  *   pnpm --filter @preppilot/api db:generate --name <what-changed>
  */
+import type { EvalHit, EvalModeScore, EvalTarget, SearchMode } from '@preppilot/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -374,6 +376,62 @@ export const topicStats = pgTable(
   ],
 );
 
+/** What started an eval run: the Run evals button (manual) or `pnpm evals` (cli). */
+export const evalTrigger = pgEnum('eval_trigger', ['manual', 'cli']);
+
+/**
+ * One eval run (Phase 5): every question in evals.yaml asked with each chosen search mode.
+ * The scores per mode are written when the run finishes.
+ *
+ * Example row: modes [hybrid, vector, keyword], 31 cases, success,
+ *   scores [{ mode: "hybrid", hitAt5: 0.87, mrr: 0.74, hits: 27, cases: 31 }, ...]
+ */
+export const evalRuns = pgTable(
+  'eval_runs',
+  {
+    id: serial('id').primaryKey(),
+    trigger: evalTrigger('trigger').notNull(),
+    status: syncStatus('status').notNull().default('running'),
+    modes: jsonb('modes').$type<SearchMode[]>().notNull(),
+    caseCount: integer('case_count').notNull(),
+    /** Fingerprint of the questions, so runs over different question sets can be told apart. */
+    casesHash: text('cases_hash').notNull(),
+    /** Chunks in the index when the run started. */
+    chunkCount: integer('chunk_count').notNull(),
+    scores: jsonb('scores').$type<EvalModeScore[]>().notNull().default([]),
+    error: text('error'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp('finished_at', { withTimezone: true }),
+    durationMs: integer('duration_ms'),
+  },
+  (t) => [index('eval_runs_started_idx').on(t.startedAt)],
+);
+
+/**
+ * One question asked with one search mode in an eval run, and what came back.
+ *
+ * Example row: run 3, "cap-theorem", hybrid, rank 1,
+ *   results [{ rank: 1, label: "namaste-frontend-system-design · Backend System Design/Readme.md",
+ *              relevant: true, ... }, ...]
+ */
+export const evalResults = pgTable(
+  'eval_results',
+  {
+    id: serial('id').primaryKey(),
+    runId: integer('run_id')
+      .notNull()
+      .references(() => evalRuns.id, { onDelete: 'cascade' }),
+    caseId: text('case_id').notNull(),
+    question: text('question').notNull(),
+    mode: text('mode').$type<SearchMode>().notNull(),
+    /** Position of the first correct result (1 = top); null when it is not in the top 10. */
+    rank: integer('rank'),
+    expected: jsonb('expected').$type<EvalTarget[]>().notNull(),
+    results: jsonb('results').$type<EvalHit[]>().notNull(),
+  },
+  (t) => [uniqueIndex('eval_results_run_case_mode_idx').on(t.runId, t.caseId, t.mode)],
+);
+
 /** One row of `repos`, as Drizzle returns it. */
 export type RepoRow = typeof repos.$inferSelect;
 /** One row of `documents`, as Drizzle returns it. */
@@ -392,3 +450,7 @@ export type InterviewSessionRow = typeof interviewSessions.$inferSelect;
 export type QuestionRow = typeof questions.$inferSelect;
 /** One row of `topic_stats`, as Drizzle returns it. */
 export type TopicStatsRow = typeof topicStats.$inferSelect;
+/** One row of `eval_runs`, as Drizzle returns it. */
+export type EvalRunRow = typeof evalRuns.$inferSelect;
+/** One row of `eval_results`, as Drizzle returns it. */
+export type EvalResultRow = typeof evalResults.$inferSelect;
