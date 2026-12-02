@@ -4,6 +4,7 @@
  */
 import {
   Activity,
+  FlaskConical,
   FolderGit2,
   GraduationCap,
   LayoutDashboard,
@@ -23,6 +24,7 @@ const NAV = [
   { to: '/ask', label: 'Ask', icon: MessageSquare },
   { to: '/interview', label: 'Interview', icon: GraduationCap },
   { to: '/progress', label: 'Progress', icon: TrendingUp },
+  { to: '/evals', label: 'Evals', icon: FlaskConical },
   { to: '/activity', label: 'Activity', icon: Activity },
 ];
 

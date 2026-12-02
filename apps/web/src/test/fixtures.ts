@@ -1,6 +1,8 @@
 /** TEST HELPER: ready-made API answers for web tests. */
 import type {
   AgentEvent,
+  EvalRunDetail,
+  EvalRunSummary,
   HealthResponse,
   IndexStats,
   InterviewDetail,
@@ -351,4 +353,109 @@ export const emptyProgress: ProgressResponse = {
   topics: [],
   heatmap: [],
   trend: [],
+};
+
+/** A finished eval run: hybrid best, then vector, then keyword (GET /evals/runs). */
+export const evalRun: EvalRunSummary = {
+  id: 2,
+  trigger: 'cli',
+  status: 'success',
+  modes: ['hybrid', 'vector', 'keyword'],
+  caseCount: 2,
+  casesHash: 'abc123abc123',
+  chunkCount: 2063,
+  done: 6,
+  total: 6,
+  scores: [
+    { mode: 'hybrid', hitAt5: 1, mrr: 0.75, hits: 2, cases: 2 },
+    { mode: 'vector', hitAt5: 0.5, mrr: 0.5, hits: 1, cases: 2 },
+    { mode: 'keyword', hitAt5: 0.5, mrr: 0.3, hits: 1, cases: 2 },
+  ],
+  error: null,
+  startedAt: '2026-12-02T09:00:00.000Z',
+  finishedAt: '2026-12-02T09:00:05.000Z',
+  durationMs: 5000,
+};
+
+/** An older run that asked different questions (another fingerprint). */
+export const olderEvalRun: EvalRunSummary = {
+  ...evalRun,
+  id: 1,
+  casesHash: 'def456def456',
+  scores: [
+    { mode: 'hybrid', hitAt5: 0.5, mrr: 0.5, hits: 1, cases: 2 },
+    { mode: 'vector', hitAt5: 0.5, mrr: 0.25, hits: 1, cases: 2 },
+    { mode: 'keyword', hitAt5: 0, mrr: 0, hits: 0, cases: 2 },
+  ],
+  startedAt: '2026-12-01T09:00:00.000Z',
+};
+
+/** Run 2 with its two questions (GET /evals/runs/2). */
+export const evalRunDetail: EvalRunDetail = {
+  ...evalRun,
+  results: [
+    {
+      caseId: 'bloom',
+      question: 'Can a bloom filter say an item is missing when it was added?',
+      mode: 'hybrid',
+      rank: 1,
+      expected: [
+        {
+          repo: 'Some-Important-Concepts',
+          path: 'README.md',
+          section: 'Key Properties',
+          text: null,
+        },
+      ],
+      results: [
+        {
+          rank: 1,
+          chunkId: 11,
+          label: 'Some-Important-Concepts · README.md',
+          headingPath: ['Some Important Concepts', 'Bloom Filter', 'Key Properties'],
+          url: 'https://github.com/me/Some-Important-Concepts/blob/abc/README.md#L18-L25',
+          relevant: true,
+        },
+      ],
+    },
+    {
+      caseId: 'bloom',
+      question: 'Can a bloom filter say an item is missing when it was added?',
+      mode: 'vector',
+      rank: 7,
+      expected: [
+        {
+          repo: 'Some-Important-Concepts',
+          path: 'README.md',
+          section: 'Key Properties',
+          text: null,
+        },
+      ],
+      results: [
+        {
+          rank: 1,
+          chunkId: 12,
+          label: 'Some-Important-Concepts · README.md',
+          headingPath: ['Some Important Concepts', 'Bloom Filter', 'Example'],
+          url: null,
+          relevant: false,
+        },
+      ],
+    },
+    {
+      caseId: 'bloom',
+      question: 'Can a bloom filter say an item is missing when it was added?',
+      mode: 'keyword',
+      rank: null,
+      expected: [
+        {
+          repo: 'Some-Important-Concepts',
+          path: 'README.md',
+          section: 'Key Properties',
+          text: null,
+        },
+      ],
+      results: [],
+    },
+  ],
 };

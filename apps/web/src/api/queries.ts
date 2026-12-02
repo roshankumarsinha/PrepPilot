@@ -8,6 +8,9 @@ import {
   AgentEventSchema,
   AskResponseSchema,
   AskStatusSchema,
+  EvalRunDetailSchema,
+  EvalRunSummarySchema,
+  EvalStartedSchema,
   IndexStatsSchema,
   InterviewDetailSchema,
   InterviewSummarySchema,
@@ -19,6 +22,7 @@ import {
   SyncStartedSchema,
   type SearchKind,
   type SearchMode,
+  type StartEvals,
 } from '@preppilot/shared';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getJson, postJson } from './client';
@@ -36,7 +40,36 @@ export const queryKeys = {
   interview: (id: number) => ['interviews', id] as const,
   rounds: ['rounds'] as const,
   progress: ['progress'] as const,
+  /** Every eval query starts with this, so one refresh covers the list and each run. */
+  evalRuns: ['eval-runs'] as const,
+  evalRun: (id: number) => ['eval-runs', id] as const,
 };
+
+/** The latest eval runs, newest first (GET /evals/runs). */
+export function useEvalRuns() {
+  return useQuery({
+    queryKey: queryKeys.evalRuns,
+    queryFn: ({ signal }) => getJson('/evals/runs?limit=50', EvalRunSummarySchema.array(), signal),
+  });
+}
+
+/** One eval run with every question's results (GET /evals/runs/:id). */
+export function useEvalRun(id: number | null) {
+  return useQuery({
+    queryKey: queryKeys.evalRun(id ?? 0),
+    queryFn: ({ signal }) => getJson(`/evals/runs/${String(id)}`, EvalRunDetailSchema, signal),
+    enabled: id !== null,
+  });
+}
+
+/** Starts an eval run in the background (POST /evals/run); progress then arrives live. */
+export function useStartEvals() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: StartEvals = {}) => postJson('/evals/run', EvalStartedSchema, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.evalRuns }),
+  });
+}
 
 /** The latest mock interviews, newest first (GET /interviews). */
 export function useInterviews() {
