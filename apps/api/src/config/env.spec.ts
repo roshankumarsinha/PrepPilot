@@ -18,6 +18,7 @@ describe('parseEnv', () => {
       EMBED_MODEL: 'nomic-embed-text',
       REPOS_CONFIG: '/work/preppilot/repos.yaml',
       DATA_DIR: '/work/preppilot/data/repos',
+      EVALS_CONFIG: '/work/preppilot/evals.yaml',
       SYNC_SCHEDULE_ENABLED: true,
       SYNC_CRON: '*/15 * * * *',
       ANTHROPIC_API_KEY: undefined,

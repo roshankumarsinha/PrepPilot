@@ -28,6 +28,8 @@ const EnvSchema = z.object({
   /** Paths are relative to the monorepo root unless absolute. */
   REPOS_CONFIG: z.string().min(1).default('repos.yaml'),
   DATA_DIR: z.string().min(1).default('data/repos'),
+  /** The eval questions with their expected answers (Phase 5). */
+  EVALS_CONFIG: z.string().min(1).default('evals.yaml'),
 
   SYNC_SCHEDULE_ENABLED: z.stringbool().default(true),
   /** Cron expression for the automatic sync; every 15 minutes by default. */
@@ -60,7 +62,12 @@ export function parseEnv(source: NodeJS.ProcessEnv, projectRoot = findProjectRoo
   }
   const env = result.data;
   const toAbsolute = (path: string) => (isAbsolute(path) ? path : resolve(projectRoot, path));
-  return { ...env, REPOS_CONFIG: toAbsolute(env.REPOS_CONFIG), DATA_DIR: toAbsolute(env.DATA_DIR) };
+  return {
+    ...env,
+    REPOS_CONFIG: toAbsolute(env.REPOS_CONFIG),
+    DATA_DIR: toAbsolute(env.DATA_DIR),
+    EVALS_CONFIG: toAbsolute(env.EVALS_CONFIG),
+  };
 }
 
 /**
